@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Veer — The Habit Breaker</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--bg1:#08080f;--bg2:#101020;--card:rgba(255,255,255,0.055);--card2:rgba(255,255,255,0.1);--text:#f2f2f8;--muted:#8a8aa8;--accent:#7c5cff;--accent2:#00d4ff;--good:#2ee6a8;--bad:#ff4d6d;--warn:#ff9f43;--glow:rgba(124,92,255,0.4);--radius:20px}
+  body[data-theme="dawn"]{--bg1:#140c18;--bg2:#24132c;--accent:#ff8a5c;--accent2:#ffd166;--glow:rgba(255,138,92,0.4)}
+  body[data-theme="forest"]{--bg1:#06120c;--bg2:#0c2014;--accent:#2ee6a8;--accent2:#8affc1;--glow:rgba(46,230,168,0.4)}
+  body[data-theme="ocean"]{--bg1:#050e1c;--bg2:#0a1a30;--accent:#3b9eff;--accent2:#7ce0ff;--glow:rgba(59,158,255,0.4)}
+  body[data-theme="golden"]{--bg1:#181206;--bg2:#281e0a;--accent:#ffd166;--accent2:#ffe9a8;--glow:rgba(255,209,102,0.4)}
+  body[data-theme="fire"]{--bg1:#180606;--bg2:#2a0d0d;--accent:#ff5c3c;--accent2:#ffb347;--glow:rgba(255,92,60,0.4)}
+  body[data-theme="cosmic"]{--bg1:#080518;--bg2:#120a28;--accent:#a06bff;--accent2:#00e0ff;--glow:rgba(160,107,255,0.4)}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg1) 75%);color:var(--text);display:flex;flex-direction:column;transition:background 0.8s ease;position:relative}
+  #particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .shooting-star{position:fixed;width:2px;height:2px;background:#fff;border-radius:50%;box-shadow:0 0 8px #ffd166,0 0 16px #ffd166;z-index:0;pointer-events:none;animation:shoot 3s linear infinite}
+  .shooting-star::after{content:'';position:absolute;top:0;right:0;width:70px;height:1px;background:linear-gradient(90deg,transparent,#ffd166)}
+  @keyframes shoot{0%{transform:translate(150px,-150px);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translate(-250px,250px);opacity:0}}
+  .app{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;width:100%}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+  .logo{font-weight:800;font-size:1.05rem;letter-spacing:1.5px;display:flex;align-items:center;gap:8px}
+  .logo .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--glow);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:0.5}}
+  .streak-badge{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--card2);padding:7px 13px;border-radius:999px;font-size:0.82rem;font-weight:700;backdrop-filter:blur(10px)}
+  .streak-badge .flame{font-size:0.95rem;animation:flicker 0.8s infinite alternate}
+  @keyframes flicker{0%{transform:scale(1) rotate(-3deg);opacity:0.8}100%{transform:scale(1.15) rotate(3deg);opacity:1}}
+  main{flex:1;overflow-y:auto;padding:6px 20px 110px;scrollbar-width:none}
+  main::-webkit-scrollbar{display:none}
+  .screen{display:none;animation:fadeIn 0.4s cubic-bezier(0.16,1,0.3,1)}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--card2);border-radius:var(--radius);padding:18px;margin-bottom:14px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .welcome-card{text-align:center;padding:32px 22px;background:linear-gradient(160deg,var(--card),transparent);border:1px solid var(--card2);border-radius:24px;margin-bottom:14px}
+  .welcome-emoji{font-size:3.2rem;margin-bottom:10px;animation:cuteBounce 2.5s infinite ease-in-out}
+  .welcome-card h2{font-size:1.35rem;margin-bottom:8px;letter-spacing:0.3px}
+  .welcome-card p{color:var(--muted);font-size:0.85rem;line-height:1.6;margin-bottom:20px;max-width:320px;margin-left:auto;margin-right:auto}
+  .welcome-card .input{text-align:center;font-weight:600;margin-top:10px}
+  .journey-info{display:flex;align-items:center;justify-content:center;gap:7px;font-size:0.74rem;color:var(--muted);background:var(--card);border:1px solid var(--card2);border-radius:999px;padding:9px 14px;margin-bottom:12px;font-weight:600;flex-wrap:wrap}
+  .journey-info b{color:var(--accent2)}.journey-info .lock{font-size:0.68rem;opacity:0.7}
+  .greeting{text-align:center;font-size:0.88rem;color:var(--muted);margin-bottom:8px;font-weight:600}.greeting b{color:var(--accent2);font-weight:800}
+  .countdown-card{background:linear-gradient(135deg,var(--card),transparent);border:1px solid var(--card2);border-radius:16px;padding:14px;text-align:center;margin-bottom:12px}
+  .cd-label{font-size:0.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin-bottom:4px}.cd-time{font-size:1.3rem;font-weight:800;color:var(--accent2);letter-spacing:1px}
+  .stage{position:relative;height:290px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+  .stage-glow{position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 70%);filter:blur(24px);animation:glowPulse 3s infinite ease-in-out}
+  @keyframes glowPulse{0%,100%{transform:scale(1);opacity:0.65}50%{transform:scale(1.18);opacity:1}}
+  #veer{width:210px;height:250px;position:relative;z-index:2;animation:breathe 3.2s infinite ease-in-out}
+  @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.02)}}
+  #veer svg{width:100%;height:100%;overflow:visible}#veer.wobble{animation:veerWobble 0.9s}
+  @keyframes veerWobble{0%,100%{transform:rotate(0) translateX(0)}20%{transform:rotate(-8deg) translateX(-10px)}40%{transform:rotate(8deg) translateX(10px)}60%{transform:rotate(-5deg) translateX(-6px)}80%{transform:rotate(5deg) translateX(6px)}}
+  #veer.fall{animation:veerFall 2.5s forwards}
+  @keyframes veerFall{0%{transform:translateY(0) rotate(0) scale(1);opacity:1}20%{transform:translateY(-20px) rotate(-15deg) scale(0.9)}50%{transform:translateY(80px) rotate(-90deg) scale(0.8);opacity:0.7}80%{transform:translateY(180px) rotate(-180deg) scale(0.6);opacity:0.4}100%{transform:translateY(250px) rotate(-270deg) scale(0.4);opacity:0}}
+  #veer.sad{filter:grayscale(0.8) brightness(0.7);animation:sadTilt 4s ease-in-out}
+  @keyframes sadTilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+  .stage-name{text-align:center;font-size:1.4rem;font-weight:800;margin-top:2px;letter-spacing:0.5px}.stage-sub{text-align:center;color:var(--muted);font-size:0.82rem;margin-top:4px;margin-bottom:4px}
+  .stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}.stat{background:var(--card);border:1px solid var(--card2);border-radius:16px;padding:14px 8px;text-align:center;backdrop-filter:blur(10px)}
+  .stat .val{font-size:1.45rem;font-weight:800;color:var(--accent2);line-height:1.1}.stat .lbl{font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:5px;font-weight:700}
+  .btn{width:100%;padding:16px;border:none;border-radius:16px;font-size:0.95rem;font-weight:800;cursor:pointer;transition:transform 0.15s,box-shadow 0.25s,opacity 0.2s;position:relative;overflow:hidden;font-family:inherit;letter-spacing:0.2px}
+  .btn:active{transform:scale(0.97)}.btn:disabled{opacity:0.4;cursor:not-allowed;box-shadow:none}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 28px var(--glow)}
+  .btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--card2);margin-top:10px;backdrop-filter:blur(10px)}
+  .btn-danger{background:linear-gradient(135deg,#ff4d6d,#ff8a5c);color:#fff;box-shadow:0 8px 24px rgba(255,77,109,0.35);margin-top:10px}
+  .btn-watch,.btn-relapse{display:flex;align-items:center;gap:12px;padding:16px 18px;text-align:left;margin-top:12px;position:relative;overflow:visible;width:100%;border-radius:16px;font-family:inherit;cursor:pointer;border:none;transition:transform 0.15s,box-shadow 0.25s;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.45)}
+  .btn-watch:active,.btn-relapse:active{transform:scale(0.98)}
+  .btn-watch{background:linear-gradient(135deg,#ff9f43,#ff5c3c);border:1px solid rgba(255,159,67,0.55);animation:watchPulse 2s infinite}
+  .btn-relapse{background:linear-gradient(135deg,#ff4d6d,#6b0000);border:1px solid rgba(255,77,109,0.65);animation:relapsePulse 1.8s infinite}
+  .btn-watch .btn-icon,.btn-relapse .btn-icon{font-size:1.65rem;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(0,0,0,0.5));animation:iconBounce 1.4s infinite ease-in-out}
+  @keyframes iconBounce{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
+  .btn-watch .btn-text,.btn-relapse .btn-text{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .btn-watch .btn-title,.btn-relapse .btn-title{font-size:0.95rem;font-weight:800;letter-spacing:0.2px;line-height:1.2}
+  .btn-watch .btn-sub,.btn-relapse .btn-sub{font-size:0.68rem;opacity:0.9;font-weight:600;line-height:1.2}
+  .btn-watch .btn-badge,.btn-relapse .btn-badge{font-size:0.65rem;font-weight:800;padding:6px 10px;border-radius:9px;background:rgba(0,0,0,0.42);flex-shrink:0;white-space:nowrap;letter-spacing:0.3px;border:1px solid rgba(255,255,255,0.12)}
+  @keyframes watchPulse{0%,100%{box-shadow:0 0 18px rgba(255,159,67,0.5),0 6px 20px rgba(255,159,67,0.25)}50%{box-shadow:0 0 36px rgba(255,159,67,0.9),0 6px 24px rgba(255,159,67,0.55)}}
+  @keyframes relapsePulse{0%,100%{box-shadow:0 0 20px rgba(255,77,109,0.55),0 6px 22px rgba(107,0,0,0.4)}50%{box-shadow:0 0 42px rgba(255,77,109,0.95),0 6px 26px rgba(107,0,0,0.7)}}
+  .btn-sos{position:fixed;bottom:88px;right:calc(50% - 260px + 20px);width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#ff4d6d,#ff8a5c);border:none;color:#fff;font-size:0.65rem;font-weight:900;cursor:pointer;box-shadow:0 8px 28px rgba(255,77,109,0.5);z-index:20;animation:sosPulse 2s infinite;display:flex;align-items:center;justify-content:center;letter-spacing:0.5px}
+  @keyframes sosPulse{0%,100%{box-shadow:0 8px 28px rgba(255,77,109,0.5)}50%{box-shadow:0 8px 46px rgba(255,77,109,0.95)}}@media(max-width:560px){.btn-sos{right:18px}}
+  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;background:rgba(10,10,18,0.88);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1px solid var(--card2);z-index:15;padding:6px 2px 9px}
+  nav button{flex:1;background:none;border:none;color:var(--muted);font-size:0.55rem;font-weight:700;padding:7px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color 0.2s;font-family:inherit;letter-spacing:0.2px}
+  nav button .ic{font-size:1.15rem;transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1)}nav button.active{color:var(--accent2)}nav button.active .ic{transform:translateY(-4px) scale(1.18)}
+  .timer-ring{position:relative;width:210px;height:210px;margin:14px auto}.timer-ring svg{transform:rotate(-90deg)}
+  .timer-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2.5rem;font-weight:800;letter-spacing:1px}.timer-text small{font-size:0.68rem;color:var(--muted);font-weight:700;letter-spacing:2px;margin-top:4px}
+  .breath-circle{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,var(--accent),transparent);margin:0 auto 12px;animation:breath 4s infinite ease-in-out}
+  @keyframes breath{0%,100%{transform:scale(0.55);opacity:0.45}50%{transform:scale(1.12);opacity:1}}
+  .task-box{text-align:center;padding:18px;font-size:1.02rem;font-weight:700;min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1.4}.task-pop{animation:taskPop 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+  @keyframes taskPop{0%{transform:scale(0.82);opacity:0}100%{transform:scale(1);opacity:1}}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}.cal-cell{aspect-ratio:1;border-radius:9px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:var(--muted);transition:all 0.2s}
+  .cal-cell.clean{background:linear-gradient(135deg,#2ee6a8,#1a9e6f);color:#fff;font-weight:800;box-shadow:0 0 10px rgba(46,230,168,0.35)}.cal-cell.relapse{background:linear-gradient(135deg,#ff4d6d,#c4304a);color:#fff;font-weight:800}.cal-cell.today{outline:2px solid var(--accent2);outline-offset:1px}
+  .cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;font-size:0.58rem;color:var(--muted);text-align:center;margin-top:12px;font-weight:800;letter-spacing:0.5px}
+  .relapse-item{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--card2);font-size:0.8rem}.relapse-item:last-child{border:none}.relapse-item .d{color:var(--muted)}
+  #toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-24px);background:var(--card2);backdrop-filter:blur(22px);border:1px solid var(--accent);padding:12px 22px;border-radius:999px;font-weight:700;font-size:0.82rem;z-index:100;opacity:0;transition:all 0.35s cubic-bezier(0.16,1,0.3,1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px var(--glow);max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}#toast.bad{border-color:var(--bad);box-shadow:0 8px 32px rgba(255,77,109,0.5)}
+  .float-point{position:fixed;font-weight:900;font-size:1.6rem;color:var(--good);pointer-events:none;z-index:90;animation:floatUp 1s ease-out forwards;text-shadow:0 0 16px rgba(46,230,168,0.8)}
+  @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.5)}}
+  .set-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--card2)}.set-row:last-child{border:none}.set-row .lbl{font-size:0.88rem;font-weight:600}
+  .toggle{width:48px;height:27px;border-radius:999px;background:var(--card2);position:relative;cursor:pointer;transition:background 0.25s;border:none;flex-shrink:0}
+  .toggle::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform 0.28s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+  .toggle.on{background:linear-gradient(135deg,var(--accent),var(--accent2))}.toggle.on::after{transform:translateX(21px)}
+  .input{width:100%;padding:13px 15px;border-radius:13px;border:1px solid var(--card2);background:var(--card);color:var(--text);font-size:0.88rem;font-family:inherit;margin-top:8px;transition:border-color 0.2s}
+  .input:focus{outline:2px solid var(--accent);border-color:transparent}
+  .section-title{font-size:0.7rem;text-transform:uppercase;letter-spacing:1.8px;color:var(--muted);font-weight:800;margin:22px 0 10px;display:flex;align-items:center;gap:6px}
+  .badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.badge{aspect-ratio:1;border-radius:14px;background:var(--card);border:1px solid var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.25rem;opacity:0.3;transition:all 0.35s;gap:2px}
+  .badge.unlocked{opacity:1;border-color:var(--accent);box-shadow:0 0 16px var(--glow);animation:pop 0.45s cubic-bezier(0.34,1.56,0.64,1)}
+  @keyframes pop{0%{transform:scale(0.55)}65%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .badge small{font-size:0.48rem;color:var(--muted);font-weight:700;text-align:center;line-height:1.2}
+  .shop-tabs{display:flex;gap:8px;margin-bottom:14px}.shop-tab{flex:1;padding:13px;border-radius:14px;background:var(--card);border:1px solid var(--card2);color:var(--muted);font-weight:800;font-size:0.82rem;cursor:pointer;font-family:inherit;transition:all 0.25s;letter-spacing:0.3px}
+  .shop-tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 6px 18px var(--glow);transform:translateY(-2px)}
+  .slot-tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .slot-tabs::-webkit-scrollbar{display:none}
+  .slot-tab{flex-shrink:0;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--card2);color:var(--muted);font-weight:700;font-size:0.72rem;cursor:pointer;font-family:inherit;transition:all 0.2s;letter-spacing:0.2px}
+  .slot-tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 4px 12px var(--glow)}
+  .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shop-item{background:var(--card);border:1px solid var(--card2);border-radius:18px;padding:16px 12px;text-align:center;transition:all 0.25s;position:relative;overflow:hidden}
+  .shop-item.owned{border-color:var(--good)}.shop-item.equipped{border-color:var(--accent);box-shadow:0 0 20px var(--glow)}.shop-emoji{font-size:2rem;margin-bottom:6px}.shop-name{font-size:0.8rem;font-weight:800;margin-bottom:4px}
+  .shop-desc{font-size:0.62rem;color:var(--muted);line-height:1.35;margin-bottom:10px;min-height:28px}.shop-btn{font-size:0.72rem;padding:9px;border-radius:11px;margin-top:0}
+  .shop-slot{position:absolute;top:6px;left:6px;font-size:0.52rem;font-weight:800;background:rgba(0,0,0,0.5);padding:3px 6px;border-radius:6px;color:var(--muted);letter-spacing:0.3px}
+  .points-banner{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--card),transparent);border:1px solid var(--card2);border-radius:16px;padding:14px;font-weight:800;font-size:1.05rem}.points-banner .p{color:var(--accent2)}
+  .game-overlay{position:fixed;inset:0;background:rgba(5,5,12,0.94);backdrop-filter:blur(10px);z-index:250;display:none;flex-direction:column;padding:24px}.game-overlay.show{display:flex;animation:fadeIn 0.3s}
+  .game-header{display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem;margin-bottom:16px}.game-header .t{color:var(--accent2)}.game-header .s{color:var(--good)}
+  .game-area{flex:1;position:relative;border-radius:20px;background:radial-gradient(circle at 50% 50%,rgba(124,92,255,0.12),transparent 70%);border:1px solid var(--card2);overflow:hidden}
+  .game-star{position:absolute;width:64px;height:64px;border-radius:50%;background:none;border:none;font-size:2.4rem;cursor:pointer;transition:transform 0.1s;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 14px rgba(255,209,102,0.8));animation:starPop 0.25s cubic-bezier(0.34,1.56,0.64,1)}
+  .game-star:active{transform:scale(0.8)}@keyframes starPop{0%{transform:scale(0)}100%{transform:scale(1)}}
+  .game-result{position:absolute;inset:0;background:rgba(5,5,12,0.9);display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;border-radius:20px}
+  .game-result.show{display:flex;animation:fadeIn 0.3s}.game-result h3{font-size:1.5rem;margin-bottom:12px}.game-result .big{font-size:2.6rem;font-weight:900;color:var(--accent2);margin:8px 0}
+  .game-result p{color:var(--muted);font-size:0.88rem;margin-bottom:6px}.game-result .pts{color:var(--good);font-weight:800;font-size:1.05rem;margin:10px 0 18px}
+  .confetti{position:fixed;width:9px;height:15px;z-index:95;pointer-events:none;animation:confFall 2.6s linear forwards}
+  @keyframes confFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:24px}
+  .modal-bg.show{display:flex;animation:fadeIn 0.28s}.modal{background:linear-gradient(160deg,var(--bg2),var(--bg1));border:1px solid var(--card2);border-radius:24px;padding:26px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,0.7);transition:all 0.3s}
+  .modal.scary{border:1px solid #ff4d6d;box-shadow:0 0 60px rgba(255,77,109,0.5),0 24px 70px rgba(0,0,0,0.85);background:linear-gradient(160deg,#2a0505,#0a0202);animation:scaryShake 0.6s}
+  @keyframes scaryShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .modal.scary h3{color:#ff4d6d;text-shadow:0 0 20px rgba(255,77,109,0.8)}.modal.scary p{color:#ffb3c0}.modal h3{font-size:1.18rem;margin-bottom:12px}.modal p{color:var(--muted);font-size:0.86rem;margin-bottom:20px;line-height:1.55}
+  .scary-confirm{background:linear-gradient(135deg,#ff4d6d,#6b0000)!important;box-shadow:0 8px 28px rgba(255,77,109,0.7)!important;animation:scaryConfirmPulse 1s infinite}
+  @keyframes scaryConfirmPulse{0%,100%{box-shadow:0 8px 28px rgba(255,77,109,0.7)}50%{box-shadow:0 8px 48px rgba(255,77,109,1)}}
+  #lockScreen{position:fixed;inset:0;background:var(--bg1);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px}
+  #lockScreen.show{display:flex}#lockScreen h2{font-size:1.3rem;margin-bottom:22px}
+  #pinInput{width:190px;text-align:center;font-size:2rem;letter-spacing:12px;padding:15px;border-radius:18px;border:1px solid var(--card2);background:var(--card);color:var(--text);font-family:inherit}
+  .blink{animation:blink 4s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(0.1)}}
+  .cute-bounce{animation:cuteBounce 2.2s infinite ease-in-out}@keyframes cuteBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .crack{position:fixed;inset:0;z-index:85;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 38%,rgba(0,0,0,0.85));opacity:0;transition:opacity 0.3s}.crack.on{opacity:1}
+  .shake{animation:shake 0.55s}@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-11px)}40%{transform:translateX(11px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+  .red-flash{position:fixed;inset:0;background:rgba(255,0,0,0.55);z-index:80;pointer-events:none;opacity:0;animation:redFlash 0.7s}@keyframes redFlash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+  .quote-card{background:linear-gradient(140deg,var(--card),transparent);border:1px solid var(--card2);border-radius:18px;padding:18px;margin-top:14px}
+  .quote-card .qlbl{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.8px;font-weight:800;margin-bottom:7px}.quote-card .qtxt{font-size:0.93rem;font-weight:600;line-height:1.5}
+</style>
+</head>
+<body data-theme="dark">
+<canvas id="particles"></canvas><div class="crack" id="crack"></div>
+<div class="app">
+<header><div class="logo"><span class="dot"></span>VEER</div><div class="streak-badge"><span class="flame">🔥</span><span id="headerStreak">0</span> days</div></header>
+<main>
+<section class="screen active" id="screen-home">
+<div class="welcome-card" id="welcomeCard"><div class="welcome-emoji">🚀</div><h2>Welcome to Veer</h2><p>Set up your profile and start your journey. Once started, it can never be paused or turned off. Your journey will begin immediately — Day 1 starts now.</p><input class="input" id="nickInput" placeholder="Your nickname (optional)" maxlength="20"><input class="input" id="regionInput" placeholder="Your region (optional)" maxlength="20"><button class="btn btn-primary" id="startJourneyBtn" style="margin-top:14px">🚀 Start My Journey</button></div>
+<div class="greeting" id="greeting" style="display:none">Hey, <b id="nickLabel">Friend</b>! 👋</div>
+<div class="journey-info" id="journeyInfo" style="display:none"><span>🚀 <b id="startDateLabel">—</b></span><span>·</span><span>Day <b id="dayNum">1</b></span><span>·</span><span>🌍 <b id="regionLabel">—</b></span><span class="lock">🔒</span></div>
+<div class="countdown-card" id="countdownCard" style="display:none"><div class="cd-label">⏰ Next auto point</div><div class="cd-time" id="countdown">0h 0m</div></div>
+<div class="stage"><div class="stage-glow" id="stageGlow"></div><div id="veer"></div></div><div class="stage-name" id="stageName">Dark</div><div class="stage-sub" id="stageSub">Your journey begins today...</div>
+<div class="stats-row"><div class="stat"><div class="val" id="statPoint">0</div><div class="lbl">Points</div></div><div class="stat"><div class="val" id="statStreak">0</div><div class="lbl">Streak</div></div><div class="stat"><div class="val" id="statBest">0</div><div class="lbl">Best</div></div></div>
+<div id="actionsWrap" style="display:none">
+  <button class="btn-watch" id="watchAgainBtn"><span class="btn-icon">⚠️</span><span class="btn-text"><span class="btn-title">Watch Again</span><span class="btn-sub">Veer is watching you closely</span></span><span class="btn-badge">−50 pts</span></button>
+  <button class="btn-relapse" id="relapseBtn"><span class="btn-icon">💀</span><span class="btn-text"><span class="btn-title">Again Bad Habit</span><span class="btn-sub">Resets everything to zero</span></span><span class="btn-badge">RESET</span></button>
+</div>
+<div class="quote-card"><div class="qlbl">Daily Quote</div><div class="qtxt" id="dailyQuote"></div></div>
+</section>
+<section class="screen" id="screen-sos">
+<div class="section-title">🚨 Urge Mode — Veer is with you</div><div class="timer-ring"><svg width="210" height="210"><circle cx="105" cy="105" r="95" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/><circle id="timerCircle" cx="105" cy="105" r="95" fill="none" stroke="var(--accent2)" stroke-width="10" stroke-linecap="round" stroke-dasharray="597" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/></svg><div class="timer-text"><span id="timerNum">5:00</span><small>BREATHE</small></div></div><div class="breath-circle"></div>
+<div class="card"><div class="task-box" id="taskBox">Tap "Start 5-Min Timer" to get a task</div><button class="btn btn-primary" id="startTimerBtn">▶ Start 5-Min Timer</button><button class="btn btn-ghost" id="newTaskBtn" style="display:none">🎲 New Task</button><button class="btn btn-ghost" id="completeTaskBtn" style="display:none">✅ I Did It (+5)</button></div>
+<div class="card" style="text-align:center;font-size:0.88rem;line-height:1.6" id="veerTalk">"You are stronger than this urge. I believe in you!" — Veer</div><div class="section-title">🎮 Mini Game — Distract Your Mind</div><div class="card" style="text-align:center"><div style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;line-height:1.5">Tap the moving star as fast as you can! Earn points and beat the urge.</div><button class="btn btn-primary" id="openGameBtn">🎮 Play Tap the Star</button></div>
+</section>
+<section class="screen" id="screen-history"><div class="section-title">📅 Clean Calendar</div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="btn btn-ghost" style="width:auto;padding:7px 14px;margin:0" id="prevMonth">‹</button><div id="monthLabel" style="font-weight:800;font-size:0.92rem"></div><button class="btn btn-ghost" style="width:auto;padding:7px 14px;margin:0" id="nextMonth">›</button></div><div class="cal-head"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="cal-grid" id="calGrid"></div></div><div class="section-title">💀 Relapse History</div><div class="card" id="relapseList"></div><div class="section-title">🏆 Tier History</div><div class="card" id="tierHistory"></div></section>
+<section class="screen" id="screen-stats"><div class="section-title">📊 Your Stats</div><div class="card"><div class="set-row"><span class="lbl">Nickname</span><span id="statNick" style="font-weight:800;color:var(--accent2)">—</span></div><div class="set-row"><span class="lbl">Region</span><span id="statRegion" style="font-weight:800;color:var(--accent2)">—</span></div><div class="set-row"><span class="lbl">Total Clean Days</span><span id="totalClean" style="font-weight:800;color:var(--good)">0</span></div><div class="set-row"><span class="lbl">Total Relapses</span><span id="totalRelapse" style="font-weight:800;color:var(--bad)">0</span></div><div class="set-row"><span class="lbl">Best Streak</span><span id="bestStreak" style="font-weight:800;color:var(--accent2)">0</span></div><div class="set-row"><span class="lbl">Current Tier</span><span id="currentTier" style="font-weight:800">Dark</span></div><div class="set-row"><span class="lbl">Journey Started</span><span id="statStartDate" style="font-weight:800;color:var(--accent2)">—</span></div></div><div class="section-title">🏅 Achievements</div><div class="card"><div class="badge-grid" id="badgeGrid"></div></div></section>
+<section class="screen" id="screen-shop">
+<div class="section-title">🛍️ Customization Shop</div>
+<div class="points-banner">💎 <span class="p" id="shopPoints">0</span> Points available</div>
+<div style="height:14px"></div>
+<div class="shop-tabs"><button class="shop-tab active" data-cat="character">👕 Character</button><button class="shop-tab" data-cat="sky">✨ Sky</button></div>
+<div class="slot-tabs" id="slotTabs">
+  <button class="slot-tab active" data-slot="all">All</button>
+  <button class="slot-tab" data-slot="head">👒 Head</button>
+  <button class="slot-tab" data-slot="face">🕶️ Face</button>
+  <button class="slot-tab" data-slot="top">👕 Top</button>
+  <button class="slot-tab" data-slot="bottom">👖 Bottom</button>
+  <button class="slot-tab" data-slot="socks">🧦 Socks</button>
+  <button class="slot-tab" data-slot="shoes">👟 Shoes</button>
+  <button class="slot-tab" data-slot="hand">✋ Hand</button>
+  <button class="slot-tab" data-slot="back">🎒 Back</button>
+  <button class="slot-tab" data-slot="neck">📿 Neck</button>
+  <button class="slot-tab" data-slot="aura">✨ Aura</button>
+</div>
+<div class="shop-grid" id="shopGrid"></div>
+<div style="height:14px"></div>
+<div class="card" style="text-align:center;color:var(--muted);font-size:0.78rem;line-height:1.6">Earn points by staying clean and completing tasks.<br>Spend them to customize Veer! 🎨<br><br>💡 Only one item per slot can be equipped at a time.</div>
+</section>
+<section class="screen" id="screen-settings">
+<div class="section-title">☁️ Cloud Sync (Google Drive)</div>
+<div class="card">
+  <div class="set-row"><span class="lbl">Status</span><span id="cloudStatus" style="font-weight:800;color:var(--muted);font-size:0.82rem">Checking…</span></div>
+  <div class="set-row" id="cloudUserRow" style="display:none"><span class="lbl">Account</span><span id="cloudUser" style="font-weight:700;font-size:0.78rem;color:var(--accent2)">—</span></div>
+  <button class="btn btn-primary" id="cloudSignInBtn" style="margin-top:10px">☁️ Sign in with Google</button>
+  <button class="btn btn-ghost" id="cloudRestoreBtn" style="margin-top:10px;display:none">📥 Restore from Cloud</button>
+  <button class="btn btn-ghost" id="cloudSignOutBtn" style="margin-top:10px;display:none">Sign Out</button>
+  <div style="font-size:0.7rem;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5">Auto-saves to your Google account. Reset on any device and restore anywhere. 🔒</div>
+</div>
+<div class="section-title">⚙️ Settings</div><div class="card"><div class="set-row"><span class="lbl">🔊 Sound Effects</span><button class="toggle" id="soundToggle"></button></div><div class="set-row"><span class="lbl">🔒 PIN Lock</span><button class="toggle" id="pinToggle"></button></div><div class="set-row"><span class="lbl">🌙 Dark Theme</span><button class="toggle on" id="themeToggle"></button></div></div><div class="section-title">💾 Data</div><div class="card"><button class="btn btn-ghost" id="exportBtn">📤 Export Data (JSON)</button><button class="btn btn-ghost" id="importBtn">📥 Import Data</button><input type="file" id="importFile" accept=".json" style="display:none"><button class="btn btn-danger" id="resetBtn" style="margin-top:10px">🗑️ Reset Progress</button><div style="font-size:0.7rem;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5">🔒 Your start date, nickname, and region are locked forever and cannot be reset.</div></div><div class="card" style="text-align:center;color:var(--muted);font-size:0.72rem;line-height:1.7"><b style="color:var(--accent2)">Veer — The Habit Breaker</b><br>Made with 💜 for your journey</div></section>
+</main>
+<button class="btn-sos" id="sosBtn">SOS</button><nav><button data-screen="home" class="active"><span class="ic">🏠</span>Home</button><button data-screen="sos"><span class="ic">🚨</span>SOS</button><button data-screen="history"><span class="ic">📅</span>History</button><button data-screen="stats"><span class="ic">📊</span>Stats</button><button data-screen="shop"><span class="ic">🛍️</span>Shop</button><button data-screen="settings"><span class="ic">⚙️</span>Settings</button></nav></div>
+<div id="toast"></div><div class="game-overlay" id="gameOverlay"><div class="game-header"><div>⏱️ <span class="t" id="gameTime">10</span>s</div><div>⭐ Score: <span class="s" id="gameScore">0</span></div></div><div class="game-area" id="gameArea"><button class="game-star" id="gameStar">⭐</button><div class="game-result" id="gameResult"><h3>🎮 Game Over!</h3><div class="big" id="finalScore">0</div><p>stars tapped</p><div class="pts" id="gamePoints"></div><button class="btn btn-primary" id="gameClose" style="margin-top:10px">Close</button></div></div></div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"><h3 id="modalTitle"></h3><p id="modalText"></p><button class="btn btn-primary" id="modalConfirm">Yes</button><button class="btn btn-ghost" id="modalCancel">Cancel</button></div></div>
+<div id="lockScreen"><h2>🔒 Enter PIN</h2><input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><button class="btn btn-primary" id="unlockBtn" style="margin-top:16px;width:190px">Unlock</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCxPATPQcMCaYqhYh_O-fB5t0ZguwKka1I",
+  authDomain: "veer-app-26d9d.firebaseapp.com",
+  projectId: "veer-app-26d9d",
+  storageBucket: "veer-app-26d9d.firebasestorage.app",
+  messagingSenderId: "740356610736",
+  appId: "1:740356610736:web:1225305f47a095e540b975"
+};
+
+const DEFAULT={points:0,streak:0,best:0,totalRelapse:0,startDate:null,streakStart:null,lastAutoPoint:null,lastOpen:null,cleanDays:{},relapses:[],tierHistory:[],sound:true,pin:null,pinOn:false,nickname:"",region:"",shop:{},equipped:{}};
+let S=load();
+
+let fbApp=null,fbAuth=null,fbDb=null,fbUser=null,cloudReady=false,cloudSaveTimer=null;
+function isCloudConfigured(){return FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('PASTE');}
+function initCloud(){
+  if(!isCloudConfigured()){updateCloudUI();return}
+  if(typeof firebase==='undefined'){console.warn('Firebase SDK not loaded');updateCloudUI();return}
+  try{
+    fbApp=firebase.initializeApp(FIREBASE_CONFIG);
+    fbAuth=firebase.auth();fbDb=firebase.firestore();cloudReady=true;
+    fbAuth.onAuthStateChanged(user=>{fbUser=user;updateCloudUI();if(user){loadFromCloud();}});
+  }catch(e){console.warn('Firebase init failed',e);cloudReady=false;updateCloudUI()}
+}
+function updateCloudUI(){
+  const statusEl=document.getElementById('cloudStatus'),userRow=document.getElementById('cloudUserRow'),userEl=document.getElementById('cloudUser'),signInBtn=document.getElementById('cloudSignInBtn'),signOutBtn=document.getElementById('cloudSignOutBtn'),restoreBtn=document.getElementById('cloudRestoreBtn');
+  if(!statusEl)return;
+  if(!isCloudConfigured()){statusEl.textContent='⚠️ Not configured';statusEl.style.color='var(--warn)';signInBtn.disabled=true;signInBtn.textContent='⚠️ Firebase config needed';signOutBtn.style.display='none';restoreBtn.style.display='none';userRow.style.display='none';return}
+  if(!cloudReady){statusEl.textContent='⚠️ SDK not loaded';statusEl.style.color='var(--warn)';signInBtn.disabled=true;return}
+  if(fbUser){statusEl.textContent='✅ Synced';statusEl.style.color='var(--good)';userRow.style.display='flex';userEl.textContent=fbUser.email||'Anonymous';signInBtn.style.display='none';signOutBtn.style.display='block';restoreBtn.style.display='block'}
+  else{statusEl.textContent='🔓 Not signed in';statusEl.style.color='var(--warn)';userRow.style.display='none';signInBtn.style.display='block';signInBtn.disabled=false;signInBtn.textContent='☁️ Sign in with Google';signOutBtn.style.display='none';restoreBtn.style.display='none'}
+}
+function cloudSaveDebounced(){if(!cloudReady||!fbUser)return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveToCloud,1500)}
+async function saveToCloud(){if(!cloudReady||!fbUser)return;try{await fbDb.collection('users').doc(fbUser.uid).set({data:S,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.warn('Cloud save failed',e)}}
+async function loadFromCloud(silent){
+  if(!cloudReady||!fbUser)return;
+  try{
+    const doc=await fbDb.collection('users').doc(fbUser.uid).get();
+    if(doc.exists && doc.data().data){
+      const cloud=doc.data().data,localStart=S.startDate,localNick=S.nickname,localRegion=S.region;
+      S={...DEFAULT,...cloud,shop:{...DEFAULT.shop,...cloud.shop},equipped:{...DEFAULT.equipped,...cloud.equipped}};
+      if(!S.startDate && localStart)S.startDate=localStart;
+      if(!S.nickname && localNick)S.nickname=localNick;
+      if(!S.region && localRegion)S.region=localRegion;
+      save(true);render();
+      if(!silent)toast('☁️ Loaded from cloud!');
+    }else{await saveToCloud();if(!silent)toast('☁️ Backup uploaded to cloud!')}
+  }catch(e){console.warn('Cloud load failed',e);if(!silent)toast('Cloud load failed',true)}
+}
+async function signInGoogle(){if(!cloudReady){toast('Firebase not ready',true);return}try{const provider=new firebase.auth.GoogleAuthProvider();await fbAuth.signInWithPopup(provider)}catch(e){toast('Sign in failed: '+(e.code||e.message),true)}}
+async function signOutCloud(){if(!cloudReady)return;await fbAuth.signOut();fbUser=null;updateCloudUI();toast('Signed out')}
+function restoreFromCloudManual(){if(!fbUser){toast('Sign in first',true);return}showModal('☁️ Restore from Cloud?','This will replace your current local data with your cloud backup. Are you sure?',()=>{loadFromCloud(false)})}
+
+function load(){try{const d=JSON.parse(localStorage.getItem('veer_v4')||'{}');return {...DEFAULT,...d,shop:{...DEFAULT.shop,...d.shop},equipped:{...DEFAULT.equipped,...d.equipped}}}catch(e){return {...DEFAULT}}}
+function save(skipCloud){localStorage.setItem('veer_v4',JSON.stringify(S));if(!skipCloud)cloudSaveDebounced()}
+
+const STAGES=[{min:0,max:0,name:"Dark",sub:"Your journey begins today...",theme:"dark",emoji:"🌑",color:"#555"},{min:1,max:2,name:"Awakening",sub:"Your eyes are opening...",theme:"dawn",emoji:"🌒",color:"#ff8a5c"},{min:3,max:6,name:"Rising",sub:"You're standing up with a torch!",theme:"forest",emoji:"🌓",color:"#2ee6a8"},{min:7,max:13,name:"Power",sub:"Armor on. Strong stance.",theme:"ocean",emoji:"🌔",color:"#3b9eff"},{min:14,max:29,name:"Glow",sub:"Your aura shines bright!",theme:"golden",emoji:"🌕",color:"#ffd166"},{min:30,max:44,name:"Legend I",sub:"Golden armor unlocked!",theme:"golden",emoji:"👑",color:"#ffd166"},{min:45,max:59,name:"Legend II",sub:"Wings of light!",theme:"golden",emoji:"👑",color:"#ffe9a8"},{min:60,max:89,name:"Legend III",sub:"Crown + aura. Royalty!",theme:"golden",emoji:"👑",color:"#ffd166"},{min:90,max:119,name:"Mythic",sub:"Fire aura — you're unstoppable!",theme:"fire",emoji:"🔥",color:"#ff5c3c"},{min:120,max:179,name:"Celestial",sub:"Star cloak — cosmic energy!",theme:"cosmic",emoji:"⚡",color:"#00e0ff"},{min:180,max:364,name:"Cosmic",sub:"Galaxy body — beyond limits!",theme:"cosmic",emoji:"🌌",color:"#a06bff"},{min:365,max:99999,name:"Immortal",sub:"Golden god mode. Legendary!",theme:"golden",emoji:"🏆",color:"#ffd166"}];
+function getStage(streak){return STAGES.slice().reverse().find(s=>streak>=s.min)||STAGES[0]}
+
+const SLOT_LABELS={head:'👒 Head',face:'🕶️ Face',top:'👕 Top',bottom:'👖 Bottom',socks:'🧦 Socks',shoes:'👟 Shoes',hand:'✋ Hand',back:'🎒 Back',neck:'📿 Neck',aura:'✨ Aura'};
+
+const SHOP=[
+  // ===== HEAD =====
+  {id:'cap',slot:'head',cat:'character',name:'Baseball Cap',emoji:'🧢',price:40,desc:'Classic blue cap',svg:`<path d="M68 80 Q68 54 100 52 Q132 54 132 80 L132 86 L68 86 Z" fill="#3b9eff"/><path d="M132 78 Q148 78 152 88 L132 88 Z" fill="#2a7ec4"/><path d="M68 86 L132 86" stroke="#2a7ec4" stroke-width="2"/>`},
+  {id:'beanie',slot:'head',cat:'character',name:'Beanie',emoji:'🧶',price:45,desc:'Warm knit beanie',svg:`<path d="M66 84 Q66 54 100 52 Q134 54 134 84 L134 92 L66 92 Z" fill="#ff5c3c"/><rect x="64" y="84" width="72" height="10" rx="3" fill="#ff8a5c"/><path d="M88 52 L88 84 M100 52 L100 84 M112 52 L112 84" stroke="#c4304a" stroke-width="2" opacity="0.5"/>`},
+  {id:'tophat',slot:'head',cat:'character',name:'Top Hat',emoji:'🎩',price:70,desc:'Fancy top hat',svg:`<rect x="78" y="42" width="44" height="40" rx="4" fill="#1a1a2e"/><rect x="66" y="78" width="68" height="10" rx="4" fill="#1a1a2e"/><rect x="78" y="70" width="44" height="6" fill="#ff4d6d"/>`},
+  {id:'cowboy',slot:'head',cat:'character',name:'Cowboy Hat',emoji:'🤠',price:80,desc:'Rugged cowboy hat',svg:`<path d="M46 82 Q50 72 68 74 L100 70 Q132 72 150 74 Q154 82 154 92 Q100 96 46 92 Z" fill="#8b5a2b"/><path d="M68 74 Q68 56 100 54 Q132 56 132 74" fill="#a06b3d"/><path d="M46 82 Q100 76 154 82" stroke="#6b3a1b" stroke-width="2"/>`},
+  {id:'headphones',slot:'head',cat:'character',name:'Headphones',emoji:'🎧',price:90,desc:'Music lover vibes',svg:`<path d="M66 100 Q66 62 100 62 Q134 62 134 100" fill="none" stroke="#7c5cff" stroke-width="5"/><rect x="58" y="95" width="14" height="22" rx="5" fill="#7c5cff"/><rect x="128" y="95" width="14" height="22" rx="5" fill="#7c5cff"/><circle cx="65" cy="106" r="4" fill="#ffd166"/><circle cx="135" cy="106" r="4" fill="#ffd166"/>`},
+  {id:'helmet',slot:'head',cat:'character',name:'Knight Helmet',emoji:'🪖',price:120,desc:'Shiny knight helmet',svg:`<path d="M66 100 Q66 58 100 56 Q134 58 134 100 L134 108 Q100 92 66 108 Z" fill="#c0c0d0" stroke="#fff" stroke-width="2"/><path d="M66 88 L134 88" stroke="#fff" stroke-width="2"/><path d="M82 56 L82 88 M100 56 L100 88 M118 56 L118 88" stroke="#a0a0b0" stroke-width="1.5"/>`},
+  {id:'samurai',slot:'head',cat:'character',name:'Samurai Helmet',emoji:'🥷',price:150,desc:'Kabuto warrior helmet',svg:`<path d="M66 96 Q66 58 100 56 Q134 58 134 96 L134 104 Q100 90 66 104 Z" fill="#c4304a"/><path d="M60 92 Q38 86 42 104 Q55 98 62 104 Z" fill="#ff4d6d"/><path d="M140 92 Q162 86 158 104 Q145 98 138 104 Z" fill="#ff4d6d"/><path d="M90 60 L100 44 L110 60" stroke="#ffd166" stroke-width="3" fill="none"/>`},
+  {id:'crown',slot:'head',cat:'character',name:'Golden Crown',emoji:'👑',price:200,desc:'A royal golden crown',svg:`<path d="M76 78 L86 50 L100 64 L114 50 L124 78 Z" fill="#ffd166" stroke="#b8860b" stroke-width="2"/><circle cx="100" cy="60" r="4" fill="#ff4d6d"/><circle cx="85" cy="72" r="2.5" fill="#00d4ff"/><circle cx="115" cy="72" r="2.5" fill="#00d4ff"/>`},
+  {id:'wizard',slot:'head',cat:'character',name:'Wizard Hat',emoji:'🧙',price:160,desc:'Pointy magical hat',svg:`<path d="M60 82 Q100 40 140 82 Z" fill="#7c5cff"/><path d="M52 82 L148 82 L148 92 L52 92 Z" fill="#7c5cff"/><text x="100" y="76" font-size="14" fill="#ffd166" text-anchor="middle">★</text>`},
+  {id:'santa',slot:'head',cat:'character',name:'Santa Hat',emoji:'🎅',price:100,desc:'Ho ho ho!',svg:`<path d="M66 82 Q66 52 100 50 Q134 52 134 82 L134 90 L66 90 Z" fill="#ff4d6d"/><rect x="66" y="80" width="68" height="10" fill="#fff"/><circle cx="100" cy="82" r="5" fill="#fff"/>`},
+  {id:'viking',slot:'head',cat:'character',name:'Viking Helmet',emoji:'⚔️',price:140,desc:'Horned warrior helm',svg:`<path d="M66 96 Q66 58 100 56 Q134 58 134 96 L134 104 Q100 88 66 104 Z" fill="#8b7355"/><path d="M66 72 Q38 40 48 78 L66 80 Z" fill="#fff" stroke="#8b7355" stroke-width="2"/><path d="M134 72 Q162 40 152 78 L134 80 Z" fill="#fff" stroke="#8b7355" stroke-width="2"/>`},
+  {id:'ninja_head',slot:'head',cat:'character',name:'Ninja Headband',emoji:'🥋',price:60,desc:'Stealth headband',svg:`<rect x="66" y="88" width="68" height="12" fill="#ff4d6d"/><path d="M134 94 Q152 88 154 108 Q142 100 134 100" fill="#ff4d6d"/><circle cx="100" cy="94" r="3" fill="#fff"/>`},
+  // ===== FACE =====
+  {id:'sunglasses',slot:'face',cat:'character',name:'Sunglasses',emoji:'🕶️',price:60,desc:'Too cool for urges',svg:`<rect x="74" y="96" width="23" height="14" rx="6" fill="#111"/><rect x="103" y="96" width="23" height="14" rx="6" fill="#111"/><path d="M97 100 L103 100" stroke="#111" stroke-width="2"/>`},
+  {id:'glasses',slot:'face',cat:'character',name:'Round Glasses',emoji:'👓',price:50,desc:'Smart look',svg:`<circle cx="86" cy="103" r="9" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="114" cy="103" r="9" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M95 103 L105 103" stroke="#fff" stroke-width="2.5"/>`},
+  {id:'ninja_mask',slot:'face',cat:'character',name:'Ninja Mask',emoji:'🥷',price:90,desc:'Hidden face mask',svg:`<path d="M68 100 Q66 122 80 132 Q100 140 120 132 Q134 122 132 100 L132 95 Q100 88 68 95 Z" fill="#1a1a2e"/><path d="M78 104 Q100 98 122 104" stroke="#fff" stroke-width="1.5" fill="none" opacity="0.3"/>`},
+  {id:'eyepatch',slot:'face',cat:'character',name:'Eye Patch',emoji:'🏴☠️',price:55,desc:'Pirate style',svg:`<circle cx="112" cy="105" r="9" fill="#111"/><path d="M112 96 Q120 86 130 82" stroke="#111" stroke-width="2" fill="none"/>`},
+  {id:'vr',slot:'face',cat:'character',name:'VR Headset',emoji:'🥽',price:180,desc:'Enter the metaverse',svg:`<rect x="66" y="88" width="68" height="30" rx="8" fill="#2a2a3a" stroke="#7c5cff" stroke-width="2"/><circle cx="85" cy="103" r="6" fill="#7c5cff" opacity="0.6"/><circle cx="115" cy="103" r="6" fill="#7c5cff" opacity="0.6"/>`},
+  {id:'heromask',slot:'face',cat:'character',name:'Hero Mask',emoji:'🦸',price:110,desc:'Masked hero',svg:`<path d="M68 98 Q68 86 100 86 Q132 86 132 98 L132 108 Q100 102 68 108 Z" fill="#ff4d6d"/><ellipse cx="88" cy="102" rx="6" ry="4" fill="#fff"/><ellipse cx="112" cy="102" rx="6" ry="4" fill="#fff"/>`},
+  // ===== TOP =====
+  {id:'tshirt',slot:'top',cat:'character',name:'Blue T-Shirt',emoji:'👕',price:50,desc:'Simple casual tee',svg:`<path d="M75 130 Q100 122 125 130 L125 178 L75 178 Z" fill="#3b9eff"/><path d="M75 130 L62 148 L72 155 L80 140 Z" fill="#3b9eff"/><path d="M125 130 L138 148 L128 155 L120 140 Z" fill="#3b9eff"/><path d="M88 128 Q100 136 112 128" fill="none" stroke="#2a7ec4" stroke-width="3"/>`},
+  {id:'hoodie',slot:'top',cat:'character',name:'Red Hoodie',emoji:'🧥',price:90,desc:'Cozy streetwear',svg:`<path d="M75 130 Q100 122 125 130 L125 185 L75 185 Z" fill="#c4304a"/><path d="M75 130 L58 155 L64 165 L80 143 Z" fill="#c4304a"/><path d="M125 130 L142 155 L136 165 L120 143 Z" fill="#c4304a"/><path d="M85 122 Q100 112 115 122 Q110 130 100 128 Q90 130 85 122 Z" fill="#a82538"/><rect x="88" y="165" width="24" height="12" rx="3" fill="#a82538"/>`},
+  {id:'armor_top',slot:'top',cat:'character',name:'Chest Armor',emoji:'🛡️',price:130,desc:'Protection from urges',svg:`<path d="M75 130 Q100 122 125 130 L125 178 Q100 186 75 178 Z" fill="#c0c0d0" stroke="#fff" stroke-width="1.5"/><path d="M100 135 L100 178" stroke="#fff" stroke-width="1.5"/><circle cx="100" cy="158" r="7" fill="#ffd166" stroke="#b8860b"/><ellipse cx="72" cy="138" rx="10" ry="8" fill="#c0c0d0" stroke="#fff"/><ellipse cx="128" cy="138" rx="10" ry="8" fill="#c0c0d0" stroke="#fff"/>`},
+  {id:'denim',slot:'top',cat:'character',name:'Denim Jacket',emoji:'🧥',price:100,desc:'Classic blue jacket',svg:`<path d="M75 130 Q100 122 125 130 L125 185 L75 185 Z" fill="#3b6ea8"/><path d="M75 130 L58 155 L64 165 L80 143 Z" fill="#3b6ea8"/><path d="M125 130 L142 155 L136 165 L120 143 Z" fill="#3b6ea8"/><path d="M88 126 L100 136 L112 126" fill="none" stroke="#2a4d7a" stroke-width="3"/><circle cx="100" cy="148" r="2" fill="#ffd166"/><circle cx="100" cy="162" r="2" fill="#ffd166"/><circle cx="100" cy="176" r="2" fill="#ffd166"/>`},
+  {id:'supersuit',slot:'top',cat:'character',name:'Superhero Suit',emoji:'🦸',price:170,desc:'Save the day!',svg:`<path d="M75 130 Q100 122 125 130 L125 185 L75 185 Z" fill="#ff4d6d"/><path d="M75 130 L58 155 L64 165 L80 143 Z" fill="#ff4d6d"/><path d="M125 130 L142 155 L136 165 L120 143 Z" fill="#ff4d6d"/><circle cx="100" cy="148" r="12" fill="none" stroke="#ffd166" stroke-width="3"/><path d="M100 140 L95 155 L105 155 Z" fill="#ffd166"/><rect x="75" y="176" width="50" height="8" fill="#ffd166"/>`},
+  {id:'ninja_gi',slot:'top',cat:'character',name:'Ninja Gi',emoji:'🥋',price:120,desc:'Stealth suit',svg:`<path d="M75 130 Q100 122 125 130 L125 185 L75 185 Z" fill="#1a1a2e"/><path d="M75 130 L58 155 L64 165 L80 143 Z" fill="#1a1a2e"/><path d="M125 130 L142 155 L136 165 L120 143 Z" fill="#1a1a2e"/><path d="M85 126 L100 155 L115 126" fill="none" stroke="#fff" stroke-width="2"/><rect x="75" y="176" width="50" height="6" fill="#c4304a"/>`},
+  {id:'spacesuit',slot:'top',cat:'character',name:'Space Suit',emoji:'🚀',price:200,desc:'Astronaut gear',svg:`<path d="M75 130 Q100 122 125 130 L125 185 L75 185 Z" fill="#f0f0f5"/><path d="M75 130 L58 155 L64 165 L80 143 Z" fill="#f0f0f5"/><path d="M125 130 L142 155 L136 165 L120 143 Z" fill="#f0f0f5"/><rect x="85" y="150" width="30" height="20" rx="3" fill="#2a2a3a"/><circle cx="92" cy="158" r="3" fill="#2ee6a8"/><circle cx="100" cy="158" r="3" fill="#ff4d6d"/><circle cx="108" cy="158" r="3" fill="#00d4ff"/><rect x="75" y="170" width="50" height="4" fill="#ff4d6d"/>`},
+  {id:'tuxedo',slot:'top',cat:'character',name:'Tuxedo',emoji:'🤵',price:220,desc:'Black tie elegance',svg:`<path d="M75 130 Q100 122 125 130 L125 185 L75 185 Z" fill="#1a1a2e"/><path d="M75 130 L58 155 L64 165 L80 143 Z" fill="#1a1a2e"/><path d="M125 130 L142 155 L136 165 L120 143 Z" fill="#1a1a2e"/><path d="M88 128 L100 175 L112 128 Z" fill="#fff"/><path d="M92 132 L100 138 L108 132 L108 144 L100 138 L92 144 Z" fill="#ff4d6d"/><circle cx="100" cy="162" r="2" fill="#ffd166"/><circle cx="100" cy="174" r="2" fill="#ffd166"/>`},
+  {id:'firearmor',slot:'top',cat:'character',name:'Fire Armor',emoji:'🔥',price:280,desc:'Burning armor',svg:`<path d="M75 130 Q100 122 125 130 L125 185 L75 185 Z" fill="#ff5c3c"/><path d="M75 130 L58 155 L64 165 L80 143 Z" fill="#ff5c3c"/><path d="M125 130 L142 155 L136 165 L120 143 Z" fill="#ff5c3c"/><path d="M100 135 Q90 148 95 160 Q100 155 100 165 Q105 155 105 160 Q110 148 100 135 Z" fill="#ffd166"/><path d="M100 148 Q96 155 98 162 Q100 158 100 162 Q102 158 102 162 Q104 155 100 148 Z" fill="#fff"/>`},
+  {id:'cyberarmor',slot:'top',cat:'character',name:'Cyber Armor',emoji:'⚡',price:250,desc:'Tech armor',svg:`<path d="M75 130 Q100 122 125 130 L125 185 L75 185 Z" fill="#2a2a3a" stroke="#00d4ff" stroke-width="2"/><path d="M75 130 L58 155 L64 165 L80 143 Z" fill="#2a2a3a" stroke="#00d4ff" stroke-width="1.5"/><path d="M125 130 L142 155 L136 165 L120 143 Z" fill="#2a2a3a" stroke="#00d4ff" stroke-width="1.5"/><path d="M85 140 L115 140" stroke="#00d4ff" stroke-width="2"/><path d="M85 155 L115 155" stroke="#00d4ff" stroke-width="2"/><circle cx="100" cy="168" r="5" fill="#00d4ff"/>`},
+  // ===== BOTTOM =====
+  {id:'jeans',slot:'bottom',cat:'character',name:'Blue Jeans',emoji:'👖',price:60,desc:'Classic denim',svg:`<path d="M78 178 L122 178 L120 210 L108 210 L100 190 L92 210 L80 210 Z" fill="#3b6ea8"/><path d="M78 190 L122 190" stroke="#2a4d7a" stroke-width="1.5"/>`},
+  {id:'shorts',slot:'bottom',cat:'character',name:'Casual Shorts',emoji:'🩳',price:45,desc:'Cool and comfy',svg:`<path d="M78 178 L122 178 L118 200 L106 200 L100 186 L94 200 L82 200 Z" fill="#ff9f43"/>`},
+  {id:'ninja_pants',slot:'bottom',cat:'character',name:'Ninja Pants',emoji:'🥋',price:80,desc:'Stealth pants',svg:`<path d="M78 178 L122 178 L120 210 L108 210 L100 190 L92 210 L80 210 Z" fill="#1a1a2e"/><path d="M78 190 L122 190" stroke="#c4304a" stroke-width="2"/>`},
+  {id:'armor_legs',slot:'bottom',cat:'character',name:'Armor Leggings',emoji:'🛡️',price:120,desc:'Leg protection',svg:`<path d="M78 178 L122 178 L120 210 L108 210 L100 190 L92 210 L80 210 Z" fill="#c0c0d0" stroke="#fff" stroke-width="1.5"/><circle cx="88" cy="195" r="5" fill="#fff"/><circle cx="112" cy="195" r="5" fill="#fff"/>`},
+  {id:'cargo',slot:'bottom',cat:'character',name:'Cargo Pants',emoji:'👖',price:70,desc:'Utility pants',svg:`<path d="M78 178 L122 178 L120 210 L108 210 L100 190 L92 210 L80 210 Z" fill="#6b7a3a"/><rect x="80" y="185" width="10" height="12" rx="2" fill="#5a6930"/><rect x="110" y="185" width="10" height="12" rx="2" fill="#5a6930"/>`},
+  {id:'sport_shorts',slot:'bottom',cat:'character',name:'Sport Shorts',emoji:'🩳',price:55,desc:'Active wear',svg:`<path d="M78 178 L122 178 L118 200 L106 200 L100 186 L94 200 L82 200 Z" fill="#ff4d6d"/><path d="M78 190 L122 190" stroke="#fff" stroke-width="2"/>`},
+  // ===== SOCKS =====
+  {id:'socks_white',slot:'socks',cat:'character',name:'White Socks',emoji:'🧦',price:30,desc:'Basic white socks',svg:`<rect x="86" y="198" width="10" height="12" fill="#fff"/><rect x="104" y="198" width="10" height="12" fill="#fff"/><path d="M86 204 L96 204 M104 204 L114 204" stroke="#ff4d6d" stroke-width="2"/>`},
+  {id:'socks_red',slot:'socks',cat:'character',name:'Red Socks',emoji:'🧦',price:35,desc:'Sporty red socks',svg:`<rect x="86" y="198" width="10" height="12" fill="#ff4d6d"/><rect x="104" y="198" width="10" height="12" fill="#ff4d6d"/>`},
+  {id:'socks_stripe',slot:'socks',cat:'character',name:'Striped Socks',emoji:'🧦',price:40,desc:'Fun striped socks',svg:`<rect x="86" y="198" width="10" height="12" fill="#3b9eff"/><rect x="104" y="198" width="10" height="12" fill="#3b9eff"/><path d="M86 200 L96 200 M86 204 L96 204 M86 208 L96 208" stroke="#fff" stroke-width="2"/><path d="M104 200 L114 200 M104 204 L114 204 M104 208 L114 208" stroke="#fff" stroke-width="2"/>`},
+  // ===== SHOES =====
+  {id:'sneakers',slot:'shoes',cat:'character',name:'Sneakers',emoji:'👟',price:50,desc:'Sporty white shoes',svg:`<ellipse cx="91" cy="212" rx="10" ry="6" fill="#fff"/><ellipse cx="109" cy="212" rx="10" ry="6" fill="#fff"/><path d="M83 214 L83 210 M91 214 L91 208 M99 214 L99 210" stroke="#ff4d6d" stroke-width="1.5"/><path d="M101 214 L101 210 M109 214 L109 208 M117 214 L117 210" stroke="#ff4d6d" stroke-width="1.5"/>`},
+  {id:'boots',slot:'shoes',cat:'character',name:'Brown Boots',emoji:'🥾',price:70,desc:'Rugged boots',svg:`<rect x="80" y="200" width="22" height="16" rx="3" fill="#8b5a2b"/><rect x="98" y="200" width="22" height="16" rx="3" fill="#8b5a2b"/><path d="M80 216 L102 216 M98 216 L120 216" stroke="#5a3a1b" stroke-width="3"/>`},
+  {id:'sandals',slot:'shoes',cat:'character',name:'Sandals',emoji:'🩴',price:40,desc:'Casual sandals',svg:`<ellipse cx="91" cy="212" rx="10" ry="4" fill="#ffd166"/><ellipse cx="109" cy="212" rx="10" ry="4" fill="#ffd166"/><path d="M83 210 L91 204 L99 210" fill="none" stroke="#8b5a2b" stroke-width="2"/><path d="M101 210 L109 204 L117 210" fill="none" stroke="#8b5a2b" stroke-width="2"/>`},
+  {id:'combat',slot:'shoes',cat:'character',name:'Combat Boots',emoji:'🥾',price:90,desc:'Tactical boots',svg:`<rect x="78" y="200" width="24" height="18" rx="3" fill="#1a1a2e"/><rect x="98" y="200" width="24" height="18" rx="3" fill="#1a1a2e"/><path d="M78 218 L102 218 M98 218 L122 218" stroke="#111" stroke-width="3"/><path d="M82 204 L94 204 M82 208 L94 208 M106 204 L118 204 M106 208 L118 208" stroke="#c0c0d0" stroke-width="1"/>`},
+  {id:'flash',slot:'shoes',cat:'character',name:'Flash Shoes',emoji:'⚡',price:150,desc:'Super speed',svg:`<ellipse cx="91" cy="212" rx="11" ry="6" fill="#00d4ff"/><ellipse cx="109" cy="212" rx="11" ry="6" fill="#00d4ff"/><ellipse cx="91" cy="210" rx="6" ry="3" fill="#fff"/><ellipse cx="109" cy="210" rx="6" ry="3" fill="#fff"/><path d="M85 195 L88 200 L83 202 L90 208" stroke="#ffd166" stroke-width="2" fill="none"/><path d="M115 195 L112 200 L117 202 L110 208" stroke="#ffd166" stroke-width="2" fill="none"/>`},
+  {id:'jetboots',slot:'shoes',cat:'character',name:'Jet Boots',emoji:'🚀',price:180,desc:'Flying boots',svg:`<rect x="80" y="200" width="22" height="18" rx="3" fill="#c0c0d0" stroke="#7c5cff" stroke-width="1.5"/><rect x="98" y="200" width="22" height="18" rx="3" fill="#c0c0d0" stroke="#7c5cff" stroke-width="1.5"/><ellipse cx="91" cy="220" rx="6" ry="3" fill="#ff9f43"/><ellipse cx="109" cy="220" rx="6" ry="3" fill="#ff9f43"/><ellipse cx="91" cy="222" rx="4" ry="2" fill="#ffd166"/><ellipse cx="109" cy="222" rx="4" ry="2" fill="#ffd166"/>`},
+  // ===== HAND =====
+  {id:'sword',slot:'hand',cat:'character',name:'Sword',emoji:'⚔️',price:100,desc:'Fight your urges',svg:`<line x1="134" y1="170" x2="158" y2="95" stroke="#c0c0d0" stroke-width="6" stroke-linecap="round"/><line x1="134" y1="170" x2="158" y2="95" stroke="#fff" stroke-width="2"/><rect x="128" y="168" width="14" height="6" rx="2" fill="#ffd166" transform="rotate(15 135 171)"/>`},
+  {id:'shield',slot:'hand',cat:'character',name:'Shield',emoji:'🛡️',price:110,desc:'Protection from urges',svg:`<path d="M135 155 Q118 155 118 172 Q118 195 135 200 Q152 195 152 172 Q152 155 135 155 Z" fill="#3b9eff" stroke="#fff" stroke-width="2"/><circle cx="135" cy="175" r="8" fill="#ffd166"/>`},
+  {id:'torch',slot:'hand',cat:'character',name:'Torch',emoji:'🔥',price:60,desc:'Light the way',svg:`<line x1="134" y1="170" x2="160" y2="110" stroke="#8b5a2b" stroke-width="5"/><ellipse cx="163" cy="105" rx="9" ry="13" fill="#ff5c3c"/><ellipse cx="163" cy="103" rx="5" ry="7" fill="#ffd166"/><ellipse cx="163" cy="101" rx="3" ry="4" fill="#fff"/>`},
+  {id:'staff',slot:'hand',cat:'character',name:'Magic Staff',emoji:'🪄',price:140,desc:'Wizard staff',svg:`<line x1="134" y1="170" x2="165" y2="95" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="168" cy="90" r="10" fill="#7c5cff" stroke="#ffd166" stroke-width="2"/><circle cx="168" cy="90" r="4" fill="#fff"/>`},
+  {id:'book',slot:'hand',cat:'character',name:'Book',emoji:'📖',price:50,desc:'Knowledge is power',svg:`<g transform="rotate(-15 140 166)"><rect x="125" y="155" width="30" height="22" rx="2" fill="#8b5a2b"/><rect x="125" y="155" width="3" height="22" fill="#5a3a1b"/><rect x="130" y="159" width="20" height="14" fill="#f0f0f5"/><path d="M133 163 L147 163 M133 167 L147 167" stroke="#1a1a2e" stroke-width="1.5"/></g>`},
+  {id:'laptop',slot:'hand',cat:'character',name:'Laptop',emoji:'💻',price:80,desc:'Tech gadget',svg:`<rect x="125" y="150" width="36" height="24" rx="2" fill="#2a2a3a" stroke="#7c5cff" stroke-width="1.5"/><rect x="128" y="153" width="30" height="16" fill="#00d4ff" opacity="0.5"/><rect x="125" y="176" width="36" height="4" rx="1" fill="#c0c0d0"/>`},
+  {id:'phone',slot:'hand',cat:'character',name:'Phone',emoji:'📱',price:45,desc:'Stay connected',svg:`<rect x="130" y="150" width="20" height="34" rx="4" fill="#1a1a2e" stroke="#ffd166" stroke-width="1.5"/><rect x="133" y="154" width="14" height="26" fill="#00d4ff" opacity="0.6"/><circle cx="140" cy="182" r="2" fill="#fff"/>`},
+  {id:'basketball',slot:'hand',cat:'character',name:'Basketball',emoji:'🏀',price:70,desc:'Play sports',svg:`<circle cx="140" cy="165" r="16" fill="#ff9f43"/><path d="M124 165 L156 165" stroke="#111" stroke-width="1.5"/><path d="M140 149 L140 181" stroke="#111" stroke-width="1.5"/><path d="M126 155 Q140 165 154 155" stroke="#111" stroke-width="1.5" fill="none"/><path d="M126 175 Q140 165 154 175" stroke="#111" stroke-width="1.5" fill="none"/>`},
+  {id:'guitar',slot:'hand',cat:'character',name:'Guitar',emoji:'🎸',price:130,desc:'Rock star life',svg:`<ellipse cx="145" cy="175" rx="12" ry="18" fill="#ff9f43"/><circle cx="145" cy="175" r="5" fill="#1a1a2e"/><line x1="145" y1="157" x2="160" y2="110" stroke="#8b5a2b" stroke-width="4"/><rect x="156" y="106" width="10" height="12" rx="2" fill="#8b5a2b"/>`},
+  {id:'wand',slot:'hand',cat:'character',name:'Magic Wand',emoji:'🪄',price:90,desc:'Cast spells',svg:`<line x1="134" y1="170" x2="160" y2="130" stroke="#1a1a2e" stroke-width="4"/><text x="158" y="128" font-size="18" fill="#ffd166">★</text><circle cx="160" cy="125" r="8" fill="none" stroke="#ffd166" stroke-width="1.5" opacity="0.6"/>`},
+  // ===== BACK =====
+  {id:'cape',slot:'back',cat:'character',name:'Hero Cape',emoji:'🦸',price:120,desc:'A flowing hero cape',svg:`<path d="M72 130 Q50 185 62 215 Q80 202 100 215 Q120 202 138 215 Q150 185 128 130 Z" fill="#ff4d6d" opacity="0.85"><animateTransform attributeName="transform" type="rotate" values="-2 100 180;2 100 180;-2 100 180" dur="3s" repeatCount="indefinite"/></path>`},
+  {id:'backpack',slot:'back',cat:'character',name:'Backpack',emoji:'🎒',price:80,desc:'Carry your stuff',svg:`<rect x="70" y="130" width="60" height="55" rx="10" fill="#8b5a2b" stroke="#5a3a1b" stroke-width="2"/><rect x="85" y="145" width="30" height="25" rx="4" fill="#ffd166"/><path d="M70 145 Q60 145 60 155 L60 175 Q60 185 70 185" fill="none" stroke="#5a3a1b" stroke-width="3"/><path d="M130 145 Q140 145 140 155 L140 175 Q140 185 130 185" fill="none" stroke="#5a3a1b" stroke-width="3"/>`},
+  {id:'angelwings',slot:'back',cat:'character',name:'Angel Wings',emoji:'👼',price:200,desc:'Heavenly wings',svg:`<path d="M100 120 Q50 60 10 90 Q40 100 100 135" fill="#fff" opacity="0.85"/><path d="M100 120 Q150 60 190 90 Q160 100 100 135" fill="#fff" opacity="0.85"/><path d="M100 130 Q55 80 20 105 Q45 110 100 140" fill="#f0f0f5" opacity="0.7"/><path d="M100 130 Q145 80 180 105 Q155 110 100 140" fill="#f0f0f5" opacity="0.7"/>`},
+  {id:'dragonwings',slot:'back',cat:'character',name:'Dragon Wings',emoji:'🐉',price:300,desc:'Mighty dragon wings',svg:`<path d="M100 115 Q30 40 5 95 Q40 125 100 140" fill="#ff5c3c" opacity="0.75"/><path d="M100 115 Q170 40 195 95 Q160 125 100 140" fill="#ff5c3c" opacity="0.75"/><path d="M100 115 Q50 70 20 95 M100 115 Q150 70 180 95" stroke="#c4304a" stroke-width="2" fill="none"/>`},
+  {id:'butterfly',slot:'back',cat:'character',name:'Butterfly Wings',emoji:'🦋',price:180,desc:'Colorful wings',svg:`<path d="M100 125 Q50 60 25 105 Q55 120 100 135" fill="#ff8fa3" opacity="0.75"/><path d="M100 125 Q150 60 175 105 Q145 120 100 135" fill="#ff8fa3" opacity="0.75"/><path d="M100 135 Q55 100 40 140 Q70 140 100 145" fill="#ff6b8a" opacity="0.75"/><path d="M100 135 Q145 100 160 140 Q130 140 100 145" fill="#ff6b8a" opacity="0.75"/><circle cx="70" cy="95" r="5" fill="#fff" opacity="0.8"/><circle cx="130" cy="95" r="5" fill="#fff" opacity="0.8"/>`},
+  {id:'jetpack',slot:'back',cat:'character',name:'Jetpack',emoji:'🚀',price:160,desc:'Fly away',svg:`<rect x="68" y="130" width="20" height="45" rx="4" fill="#c0c0d0" stroke="#7c5cff" stroke-width="1.5"/><rect x="112" y="130" width="20" height="45" rx="4" fill="#c0c0d0" stroke="#7c5cff" stroke-width="1.5"/><ellipse cx="78" cy="180" rx="6" ry="10" fill="#ff9f43"/><ellipse cx="122" cy="180" rx="6" ry="10" fill="#ff9f43"/><ellipse cx="78" cy="182" rx="3" ry="6" fill="#ffd166"/><ellipse cx="122" cy="182" rx="3" ry="6" fill="#ffd166"/>`},
+  // ===== NECK =====
+  {id:'scarf',slot:'neck',cat:'character',name:'Red Scarf',emoji:'🧣',price:70,desc:'A cozy flowing scarf',svg:`<path d="M72 128 Q100 138 128 128 L130 142 Q100 152 70 142 Z" fill="#ff4d6d"/><path d="M128 128 L140 175 Q135 178 130 172 L125 142 Z" fill="#ff4d6d"/>`},
+  {id:'chain',slot:'neck',cat:'character',name:'Gold Chain',emoji:'📿',price:100,desc:'Bling bling',svg:`<path d="M78 135 Q100 155 122 135" fill="none" stroke="#ffd166" stroke-width="3"/><circle cx="100" cy="150" r="5" fill="#ffd166" stroke="#b8860b" stroke-width="1.5"/>`},
+  {id:'medal',slot:'neck',cat:'character',name:'Medal',emoji:'🏅',price:85,desc:'Champion medal',svg:`<path d="M80 135 Q100 150 120 135" fill="none" stroke="#ff4d6d" stroke-width="3"/><circle cx="100" cy="145" r="7" fill="#ffd166" stroke="#b8860b" stroke-width="1.5"/><text x="100" y="149" font-size="8" text-anchor="middle" fill="#b8860b" font-weight="bold">1</text>`},
+  {id:'bowtie',slot:'neck',cat:'character',name:'Bowtie',emoji:'🎀',price:60,desc:'Classy look',svg:`<path d="M88 130 L100 136 L112 130 L112 142 L100 136 L88 142 Z" fill="#ff4d6d"/>`},
+  // ===== AURA =====
+  {id:'flameaura',slot:'aura',cat:'character',name:'Flame Aura',emoji:'🔥',price:200,desc:'Burning flame aura',svg:`<circle cx="100" cy="120" r="85" fill="none" stroke="#ff5c3c" stroke-width="3" opacity="0.55"><animate attributeName="r" values="80;95;80" dur="2s" repeatCount="indefinite"/></circle>`},
+  {id:'lightningaura',slot:'aura',cat:'character',name:'Lightning Aura',emoji:'⚡',price:220,desc:'Electric aura',svg:`<circle cx="100" cy="120" r="88" fill="none" stroke="#ffd166" stroke-width="2" opacity="0.5"/><path d="M25 80 L35 100 L28 102 L40 125" stroke="#ffd166" stroke-width="3" fill="none"/><path d="M175 90 L165 110 L172 112 L160 135" stroke="#ffd166" stroke-width="3" fill="none"/>`},
+  {id:'iceaura',slot:'aura',cat:'character',name:'Ice Aura',emoji:'❄️',price:200,desc:'Frozen aura',svg:`<circle cx="100" cy="120" r="85" fill="none" stroke="#7ce0ff" stroke-width="3" opacity="0.55"/><text x="20" y="70" font-size="14" fill="#7ce0ff">❄</text><text x="175" y="150" font-size="14" fill="#7ce0ff">❄</text>`},
+  {id:'natureaura',slot:'aura',cat:'character',name:'Nature Aura',emoji:'🌿',price:200,desc:'Nature energy',svg:`<circle cx="100" cy="120" r="85" fill="none" stroke="#2ee6a8" stroke-width="3" opacity="0.55"/><text x="25" y="90" font-size="14" fill="#2ee6a8">🌿</text><text x="170" y="130" font-size="14" fill="#2ee6a8">🌿</text>`},
+  {id:'cosmicaura',slot:'aura',cat:'character',name:'Cosmic Aura',emoji:'🌌',price:280,desc:'Galaxy energy',svg:`<circle cx="100" cy="120" r="90" fill="none" stroke="#a06bff" stroke-width="2" opacity="0.55"><animate attributeName="r" values="85;100;85" dur="3s" repeatCount="indefinite"/></circle><circle cx="40" cy="70" r="2" fill="#fff"/><circle cx="160" cy="180" r="2" fill="#fff"/><circle cx="170" cy="90" r="1.5" fill="#fff"/>`},
+  {id:'rainbowaura',slot:'aura',cat:'character',name:'Rainbow Aura',emoji:'🌈',price:250,desc:'Colorful aura',svg:`<circle cx="100" cy="120" r="90" fill="none" stroke="url(#rainbow)" stroke-width="4" opacity="0.6"/>`},
+  // ===== SKY =====
+  {id:'rainbow',slot:'sky-rainbow',cat:'sky',name:'Rainbow Particles',emoji:'🌈',price:60,desc:'Colorful floating particles'},
+  {id:'star',slot:'sky-star',cat:'sky',name:'Star Aura',emoji:'⭐',price:100,desc:'Glowing stars in the sky',svg:`<text x="30" y="80" font-size="14" fill="#ffd166">⭐</text><text x="160" y="90" font-size="12" fill="#ffd166">⭐</text><text x="40" y="170" font-size="10" fill="#ffd166">⭐</text>`},
+  {id:'shooting',slot:'sky-shooting',cat:'sky',name:'Shooting Stars',emoji:'💫',price:130,desc:'Falling stars in the background'}
+];
+
+function veerSVG(stage){
+  const c=stage.color,isDark=stage.min===0,isCosmic=stage.min>=120,eyeGlow=stage.min>=1;
+  const hasWings=stage.min>=45,hasCrown=stage.min>=60,hasArmor=stage.min>=7,hasTorch=stage.min>=3,hasAura=stage.min>=14,isFire=stage.min>=90;
+  const getSlot=(slot)=>{const item=SHOP.find(i=>i.slot===slot && S.equipped[i.id]);return (item && item.svg)||''};
+  const stageWings=hasWings?`<path d="M100 110 Q40 70 20 110 Q50 120 100 130" fill="${c}" opacity="0.55"/><path d="M100 110 Q160 70 180 110 Q150 120 100 130" fill="${c}" opacity="0.55"/>`:'';
+  const stageCrown=hasCrown?`<path d="M80 60 L88 38 L100 52 L112 38 L120 60 Z" fill="#ffd166" stroke="#b8860b" stroke-width="2"/>`:'';
+  const stageArmor=hasArmor?`<path d="M70 140 Q100 130 130 140 L130 175 Q100 190 70 175 Z" fill="${c}" opacity="0.8" stroke="#fff" stroke-width="1.5"/><circle cx="100" cy="160" r="6" fill="#fff" opacity="0.9"/>`:'';
+  const stageTorch=hasTorch?`<line x1="140" y1="150" x2="155" y2="95" stroke="#8b5a2b" stroke-width="5"/><ellipse cx="155" cy="88" rx="8" ry="12" fill="#ff8a5c"/>`:'';
+  const stageAura=hasAura?`<circle cx="100" cy="120" r="75" fill="none" stroke="${c}" stroke-width="2" opacity="0.35"><animate attributeName="r" values="70;82;70" dur="3s" repeatCount="indefinite"/></circle>`:'';
+  const aura=getSlot('aura')||stageAura;
+  const back=getSlot('back')||stageWings;
+  const top=getSlot('top')||stageArmor;
+  const hand=getSlot('hand')||stageTorch;
+  const head=getSlot('head')||stageCrown;
+  const bottom=getSlot('bottom'),socks=getSlot('socks'),shoes=getSlot('shoes'),neck=getSlot('neck'),face=getSlot('face'),skyStar=getSlot('sky-star');
+  const bodyFill=isDark?"#2a2a3a":(isCosmic?"url(#galaxy)":c);
+  const eyes=eyeGlow?`<circle cx="88" cy="105" r="5.5" fill="#fff"/><circle cx="112" cy="105" r="5.5" fill="#fff"/><circle cx="88" cy="105" r="2.3" fill="#111"/><circle cx="112" cy="105" r="2.3" fill="#111"/>`:`<path d="M84 105 Q88 109 92 105 M108 105 Q112 109 116 105" fill="none" stroke="#666" stroke-width="2.5"/>`;
+  const smile=eyeGlow?`<path d="M90 122 Q100 132 110 122" fill="none" stroke="#fff" stroke-width="2.5"/>`:`<path d="M92 124 Q100 120 108 124" fill="none" stroke="#555" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 200 240">
+    <defs>
+      <radialGradient id="galaxy"><stop offset="0%" stop-color="#a06bff"/><stop offset="50%" stop-color="#3b1a6e"/><stop offset="100%" stop-color="#0a061a"/></radialGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <linearGradient id="rainbow"><stop offset="0%" stop-color="#ff4d6d"/><stop offset="25%" stop-color="#ffd166"/><stop offset="50%" stop-color="#2ee6a8"/><stop offset="75%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#7c5cff"/></linearGradient>
+    </defs>
+    ${aura}${back}
+    <ellipse cx="100" cy="218" rx="40" ry="8" fill="#000" opacity="0.35"/>
+    <rect x="86" y="175" width="10" height="30" rx="5" fill="${bodyFill}"/>
+    <rect x="104" y="175" width="10" height="30" rx="5" fill="${bodyFill}"/>
+    <ellipse cx="91" cy="207" rx="8" ry="4" fill="${isDark?'#1a1a2a':'#fff'}" opacity="0.7"/>
+    <ellipse cx="109" cy="207" rx="8" ry="4" fill="${isDark?'#1a1a2a':'#fff'}" opacity="0.7"/>
+    <path d="M78 130 Q100 118 122 130 L125 178 Q100 186 75 178 Z" fill="${bodyFill}" filter="url(#glow)"/>
+    <path d="M78 135 Q62 150 66 170 M122 135 Q138 150 134 170" fill="none" stroke="${bodyFill}" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="34" fill="${bodyFill}" filter="url(#glow)"/>
+    <circle cx="100" cy="100" r="34" fill="none" stroke="${isDark?'#3a3a4a':'#fff'}" stroke-width="2" opacity="0.5"/>
+    <circle cx="82" cy="115" r="5" fill="#ff8fa3" opacity="0.5"/>
+    <circle cx="118" cy="115" r="5" fill="#ff8fa3" opacity="0.5"/>
+    ${eyes}${smile}
+    ${bottom}${socks}${top}${shoes}${hand}${neck}${face}${head}${skyStar}
+    ${isFire?`<circle cx="60" cy="70" r="3" fill="#ff5c3c"/>`:''}
+    ${isCosmic?`<circle cx="50" cy="60" r="1.5" fill="#fff"/>`:''}
+  </svg>`;
+}
+
+function renderShootingStars(){document.querySelectorAll('.shooting-star').forEach(el=>el.remove());if(S.equipped.shooting)for(let i=0;i<5;i++){const s=document.createElement('div');s.className='shooting-star';s.style.animationDelay=Math.random()*3+'s';s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*60+'vh';document.body.appendChild(s)}}
+
+function render(){
+  const st=getStage(S.streak);
+  document.body.dataset.theme=st.theme;
+  document.getElementById('veer').innerHTML=veerSVG(st);
+  document.getElementById('stageName').textContent=st.emoji+" "+st.name;
+  document.getElementById('stageSub').textContent=st.sub;
+  document.getElementById('statPoint').textContent=S.points;
+  document.getElementById('statStreak').textContent=S.streak;
+  document.getElementById('statBest').textContent=S.best;
+  document.getElementById('headerStreak').textContent=S.streak;
+  document.getElementById('dailyQuote').textContent=getQuote();
+  const started=!!S.startDate;
+  document.getElementById('welcomeCard').style.display=started?'none':'block';
+  document.getElementById('greeting').style.display=started?'block':'none';
+  document.getElementById('journeyInfo').style.display=started?'flex':'none';
+  document.getElementById('actionsWrap').style.display=started?'block':'none';
+  document.getElementById('countdownCard').style.display=started?'block':'none';
+  if(started){
+    document.getElementById('nickLabel').textContent=S.nickname||'Friend';
+    document.getElementById('startDateLabel').textContent=S.startDate;
+    document.getElementById('dayNum').textContent=daysSince(S.startDate);
+    document.getElementById('regionLabel').textContent=S.region||'—';
+  }
+  const totalClean=Object.values(S.cleanDays).filter(v=>v==='clean').length;
+  document.getElementById('totalClean').textContent=totalClean;
+  document.getElementById('totalRelapse').textContent=S.totalRelapse;
+  document.getElementById('bestStreak').textContent=S.best;
+  document.getElementById('currentTier').textContent=st.emoji+" "+st.name;
+  document.getElementById('statStartDate').textContent=S.startDate||'—';
+  document.getElementById('statNick').textContent=S.nickname||'—';
+  document.getElementById('statRegion').textContent=S.region||'—';
+  renderBadges();renderCalendar();renderRelapses();renderTierHistory();renderShop();renderShootingStars();
+  document.getElementById('soundToggle').classList.toggle('on',S.sound);
+  document.getElementById('pinToggle').classList.toggle('on',S.pinOn);
+  document.getElementById('themeToggle').classList.toggle('on',true);
+}
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0')}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0')}
+function daysSince(dateStr){if(!dateStr)return 1;const start=new Date(dateStr);return Math.floor((new Date()-start)/86400000)+1}
+function toast(msg,bad=false){const t=document.getElementById('toast');t.textContent=msg;t.className=bad?'show bad':'show';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2600)}
+function floatPoint(txt,color){const el=document.createElement('div');el.className='float-point';el.textContent=txt;if(color)el.style.color=color;el.style.left=(window.innerWidth/2-20)+'px';el.style.top='45%';document.body.appendChild(el);setTimeout(()=>el.remove(),1000)}
+function sound(type){if(!S.sound)return;try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);if(type==='up'){o.frequency.setValueAtTime(520,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(880,ctx.currentTime+0.15)}else if(type==='down'){o.frequency.setValueAtTime(300,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(120,ctx.currentTime+0.25)}else if(type==='level'){o.frequency.setValueAtTime(440,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1320,ctx.currentTime+0.3)}else{o.frequency.setValueAtTime(600,ctx.currentTime)}g.gain.setValueAtTime(0.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.35);o.start();o.stop(ctx.currentTime+0.35)}catch(e){}}
+function confetti(){const colors=['#7c5cff','#00d4ff','#2ee6a8','#ffd166','#ff4d6d','#ff8a5c'];for(let i=0;i<40;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.top='-20px';c.style.background=colors[Math.floor(Math.random()*colors.length)];c.style.animationDelay=Math.random()*0.5+'s';c.style.borderRadius=Math.random()>0.5?'50%':'2px';document.body.appendChild(c);setTimeout(()=>c.remove(),3000)}}
+const QUOTES=["You are stronger than your urges. Prove it today.","Every clean day is a victory. Collect them.","Veer believes in you — even when you don't.","The urge lasts minutes. The pride lasts forever.","You're not fighting alone. Veer is with you.","Small steps. Big changes. Keep going.","Your future self is cheering for you.","Relapse is not failure — giving up is.","You've come too far to stop now.","Light grows one day at a time."];
+function getQuote(){return QUOTES[Math.floor(Math.random()*QUOTES.length)]}
+function recalcStreak(){if(!S.streakStart)return;S.streak=Math.max(0,daysSince(S.streakStart)-1);if(S.streak>S.best)S.best=S.streak;const st=getStage(S.streak);if(!S.tierHistory.find(t=>t.tier===st.name))S.tierHistory.push({date:todayKey(),tier:st.name,streak:S.streak})}
+function checkAutoPoints(silent){
+  if(!S.startDate||!S.lastAutoPoint)return 0;
+  const now=Date.now(),daysPassed=Math.floor((now-S.lastAutoPoint)/86400000);
+  if(daysPassed<=0){recalcStreak();return 0}
+  const oldLast=S.lastAutoPoint,earned=daysPassed*10;
+  S.points+=earned;S.lastAutoPoint=oldLast+daysPassed*86400000;
+  for(let i=0;i<daysPassed;i++){const d=new Date(oldLast+i*86400000),key=dateKey(d);if(!S.cleanDays[key])S.cleanDays[key]='clean'}
+  recalcStreak();
+  let missed=0;if(S.lastOpen)missed=Math.floor((now-S.lastOpen)/86400000)-1;
+  S.lastOpen=now;save();
+  if(!silent){
+    if(missed>0){toast('💔 You missed '+missed+' day'+(missed>1?'s':'')+'! But +'+earned+' points added!',true);const veer=document.getElementById('veer');veer.classList.add('sad');setTimeout(()=>veer.classList.remove('sad'),5000);floatPoint('+'+earned,'var(--good)')}
+    else{toast('✨ +'+earned+' auto points!');floatPoint('+'+earned,'var(--good)')}
+  }
+  return earned;
+}
+function updateCountdown(){if(!S.lastAutoPoint){document.getElementById('countdown').textContent='0h 0m';return}const remaining=86400000-(Date.now()-S.lastAutoPoint);if(remaining<=0){document.getElementById('countdown').textContent='Ready!';return}const hours=Math.floor(remaining/3600000),mins=Math.floor((remaining%3600000)/60000);document.getElementById('countdown').textContent=hours+'h '+mins+'m'}
+
+document.getElementById('startJourneyBtn').onclick=()=>{S.nickname=document.getElementById('nickInput').value.trim()||'Friend';S.region=document.getElementById('regionInput').value.trim()||'Unknown';S.startDate=todayKey();S.streakStart=todayKey();S.lastAutoPoint=Date.now();S.lastOpen=Date.now();S.streak=0;save();render();confetti();sound('level');if(fbUser)toast('🚀 Journey started! Syncing to cloud...')};
+document.getElementById('watchAgainBtn').onclick=()=>{if(!S.startDate)return;showModal('⚠️ Watch Again?','This will cost you 50 points. Veer is watching you. Are you really sure?',()=>{const flash=document.createElement('div');flash.className='red-flash';document.body.appendChild(flash);setTimeout(()=>flash.remove(),700);const veer=document.getElementById('veer');veer.classList.add('wobble');setTimeout(()=>veer.classList.remove('wobble'),900);document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),550);S.points=Math.max(0,S.points-50);sound('down');floatPoint('-50','var(--bad)');toast('👀 -50 points. Veer is watching you!',true);save();render()},true)};
+document.getElementById('relapseBtn').onclick=()=>{if(!S.startDate)return;showModal('💀 Again Bad Habit?','This will reset EVERYTHING to zero. Your points, your streak, your progress — ALL GONE. Only your history will remain. Are you absolutely sure?',()=>{const today=todayKey(),prevStreak=S.streak,prevStage=getStage(S.streak);if(prevStreak>0)S.relapses.push({date:today,streak:prevStreak,tier:prevStage.name});S.totalRelapse++;S.cleanDays[today]='relapse';S.points=0;S.streak=0;S.streakStart=today;S.lastAutoPoint=Date.now();sound('down');document.getElementById('crack').classList.add('on');document.body.classList.add('shake');const flash=document.createElement('div');flash.className='red-flash';document.body.appendChild(flash);setTimeout(()=>flash.remove(),700);const veer=document.getElementById('veer');veer.classList.add('fall');setTimeout(()=>{document.getElementById('crack').classList.remove('on');document.body.classList.remove('shake');veer.classList.remove('fall');toast('💀 Veer fell. You had '+prevStreak+' days. Rise again!',true);save();render()},2500)},true)};
+
+let modalCb=null;
+function showModal(title,text,cb,scary){const modal=document.getElementById('modalBox'),confirmBtn=document.getElementById('modalConfirm');modal.classList.toggle('scary',!!scary);confirmBtn.classList.toggle('scary-confirm',!!scary);confirmBtn.textContent=scary?'💀 Yes, I did it':'Yes';document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=text;document.getElementById('modalBg').classList.add('show');modalCb=cb}
+document.getElementById('modalConfirm').onclick=()=>{document.getElementById('modalBg').classList.remove('show');if(modalCb)modalCb();modalCb=null};
+document.getElementById('modalCancel').onclick=()=>{document.getElementById('modalBg').classList.remove('show');modalCb=null};
+
+let calDate=new Date();
+function renderCalendar(){const y=calDate.getFullYear(),m=calDate.getMonth();document.getElementById('monthLabel').textContent=calDate.toLocaleString('en',{month:'long',year:'numeric'});const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),grid=document.getElementById('calGrid');grid.innerHTML='';for(let i=0;i<first;i++){const d=document.createElement('div');d.className='cal-cell';grid.appendChild(d)}const today=todayKey();for(let d=1;d<=days;d++){const key=y+"-"+String(m+1).padStart(2,'0')+"-"+String(d).padStart(2,'0'),cell=document.createElement('div');cell.className='cal-cell';if(S.cleanDays[key])cell.classList.add(S.cleanDays[key]);if(key===today)cell.classList.add('today');cell.textContent=d;grid.appendChild(cell)}}
+document.getElementById('prevMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
+document.getElementById('nextMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalendar()};
+
+function renderRelapses(){const el=document.getElementById('relapseList');if(!S.relapses.length){el.innerHTML='<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:12px">No relapses recorded. Amazing! 💪</div>';return}el.innerHTML=S.relapses.slice().reverse().map(r=>`<div class="relapse-item"><span class="d">${r.date}</span><span>had <b style="color:var(--accent2)">${r.streak}</b> days (${r.tier})</span></div>`).join('')}
+function renderTierHistory(){const el=document.getElementById('tierHistory');if(!S.tierHistory.length){el.innerHTML='<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:12px">No tiers unlocked yet. Start your journey!</div>';return}el.innerHTML=S.tierHistory.slice().reverse().map(t=>`<div class="relapse-item"><span class="d">${t.date}</span><span>unlocked <b style="color:var(--accent2)">${t.tier}</b> (${t.streak} days)</span></div>`).join('')}
+const BADGES=[{id:'first',emoji:'🌱',label:'First Day',check:s=>s.best>=1},{id:'three',emoji:'🌿',label:'3 Days',check:s=>s.best>=3},{id:'seven',emoji:'🌳',label:'7 Days',check:s=>s.best>=7},{id:'fourteen',emoji:'🌟',label:'14 Days',check:s=>s.best>=14},{id:'thirty',emoji:'👑',label:'30 Days',check:s=>s.best>=30},{id:'sixty',emoji:'💎',label:'60 Days',check:s=>s.best>=60},{id:'ninety',emoji:'🔥',label:'90 Days',check:s=>s.best>=90},{id:'year',emoji:'🏆',label:'365 Days',check:s=>s.best>=365}];
+function renderBadges(){document.getElementById('badgeGrid').innerHTML=BADGES.map(b=>`<div class="badge ${b.check(S)?'unlocked':''}">${b.emoji}<small>${b.label}</small></div>`).join('')}
+
+let shopCat='character',shopSlot='all';
+document.querySelectorAll('.shop-tab').forEach(tab=>{tab.onclick=()=>{document.querySelectorAll('.shop-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');shopCat=tab.dataset.cat;document.getElementById('slotTabs').style.display=shopCat==='sky'?'none':'flex';renderShop()}});
+document.querySelectorAll('.slot-tab').forEach(tab=>{tab.onclick=()=>{document.querySelectorAll('.slot-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');shopSlot=tab.dataset.slot;renderShop()}});
+
+function renderShop(){
+  document.getElementById('shopPoints').textContent=S.points;
+  const items=SHOP.filter(i=>{
+    if(i.cat!==shopCat)return false;
+    if(shopCat==='character' && shopSlot!=='all' && i.slot!==shopSlot)return false;
+    return true;
+  });
+  const grid=document.getElementById('shopGrid');
+  grid.innerHTML=items.map(item=>{
+    const owned=S.shop[item.id],equipped=S.equipped[item.id];
+    const slotLabel=SLOT_LABELS[item.slot]||'';
+    return `<div class="shop-item ${owned?'owned':''} ${equipped?'equipped':''}">${slotLabel?`<div class="shop-slot">${slotLabel}</div>`:''}<div class="shop-emoji">${item.emoji}</div><div class="shop-name">${item.name}</div><div class="shop-desc">${item.desc}</div>${owned?`<button class="btn ${equipped?'btn-primary':'btn-ghost'} shop-btn" onclick="toggleEquip('${item.id}')">${equipped?'✅ Equipped':'Equip'}</button>`:`<button class="btn btn-primary shop-btn" onclick="buyItem('${item.id}')">${item.price} pts</button>`}</div>`;
+  }).join('');
+}
+function buyItem(id){const item=SHOP.find(i=>i.id===id);if(!item||S.shop[id])return;if(S.points<item.price){toast('Not enough points! Need '+item.price,true);return}S.points-=item.price;S.shop[id]=true;SHOP.forEach(i=>{if(i.slot===item.slot && i.id!==id && S.equipped[i.id])S.equipped[i.id]=false});S.equipped[id]=true;sound('level');confetti();toast('🎉 Purchased & equipped: '+item.name+'!');save();render()}
+function toggleEquip(id){if(!S.shop[id])return;const item=SHOP.find(i=>i.id===id);if(!item)return;if(S.equipped[id]){S.equipped[id]=false;toast('Unequipped: '+item.name)}else{SHOP.forEach(i=>{if(i.slot===item.slot && i.id!==id && S.equipped[i.id])S.equipped[i.id]=false});S.equipped[id]=true;toast('✅ Equipped: '+item.name)}sound('up');save();render()}
+window.buyItem=buyItem;window.toggleEquip=toggleEquip;
+
+const TASKS=["🚶 Walk around the room for 2 minutes","💧 Drink 2 glasses of water","🏋️ Do 20 push-ups","🧘 Take 10 deep breaths","📞 Call or message a friend","🎮 Play a quick game","🚿 Take a cold shower","📝 Write down what you're feeling","🎵 Listen to your favorite song","🧹 Clean your desk or room"];
+let timerInterval=null,timerLeft=300,taskDone=false;
+function setTask(){const t=TASKS[Math.floor(Math.random()*TASKS.length)],box=document.getElementById('taskBox');box.textContent=t;box.classList.remove('task-pop');void box.offsetWidth;box.classList.add('task-pop');document.getElementById('completeTaskBtn').style.display='block';taskDone=false}
+document.getElementById('newTaskBtn').onclick=setTask;
+document.getElementById('startTimerBtn').onclick=()=>{if(timerInterval)return;timerLeft=300;setTask();document.getElementById('newTaskBtn').style.display='block';document.getElementById('startTimerBtn').disabled=true;document.getElementById('startTimerBtn').textContent='⏳ Timer running...';timerInterval=setInterval(()=>{timerLeft--;const m=Math.floor(timerLeft/60),s=timerLeft%60;document.getElementById('timerNum').textContent=m+':'+String(s).padStart(2,'0');document.getElementById('timerCircle').style.strokeDashoffset=597*(1-timerLeft/300);if(timerLeft<=0){clearInterval(timerInterval);timerInterval=null;document.getElementById('startTimerBtn').disabled=false;document.getElementById('startTimerBtn').textContent='▶ Start 5-Min Timer';sound('up');confetti();toast('🎉 Urge survived! You did it!')}},1000)};
+document.getElementById('completeTaskBtn').onclick=()=>{if(taskDone)return;taskDone=true;S.points+=5;sound('up');floatPoint('+5','var(--good)');toast('✅ +5 points! Veer is proud!');document.getElementById('completeTaskBtn').style.display='none';save();render()};
+
+let gameTimer=null,gameScore=0,gameLeft=10,gameActive=false;
+const gameOverlay=document.getElementById('gameOverlay'),gameArea=document.getElementById('gameArea'),gameStar=document.getElementById('gameStar');
+function openGame(){gameOverlay.classList.add('show');document.getElementById('gameResult').classList.remove('show');gameStar.style.display='flex';gameScore=0;gameLeft=10;gameActive=true;document.getElementById('gameScore').textContent='0';document.getElementById('gameTime').textContent='10';moveStar();clearInterval(gameTimer);gameTimer=setInterval(()=>{gameLeft--;document.getElementById('gameTime').textContent=gameLeft;if(gameLeft<=0)endGame()},1000)}
+function moveStar(){const rect=gameArea.getBoundingClientRect();gameStar.style.left=Math.random()*(rect.width-64)+'px';gameStar.style.top=Math.random()*(rect.height-64)+'px';gameStar.style.animation='none';void gameStar.offsetWidth;gameStar.style.animation='starPop 0.25s cubic-bezier(0.34,1.56,0.64,1)'}
+gameStar.onclick=()=>{if(!gameActive)return;gameScore++;document.getElementById('gameScore').textContent=gameScore;sound('up');moveStar()};
+function endGame(){gameActive=false;clearInterval(gameTimer);gameStar.style.display='none';document.getElementById('gameResult').classList.add('show');document.getElementById('finalScore').textContent=gameScore;const earned=Math.min(15,Math.floor(gameScore/2));document.getElementById('gamePoints').textContent=earned>0?'+'+earned+' points earned! 🎉':'No points this time. Try again!';if(earned>0){S.points+=earned;sound('level');save();render()}}
+document.getElementById('gameClose').onclick=()=>gameOverlay.classList.remove('show');
+document.getElementById('openGameBtn').onclick=openGame;
+
+document.querySelectorAll('nav button').forEach(btn=>{btn.onclick=()=>{document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+btn.dataset.screen).classList.add('active');if(btn.dataset.screen==='history')renderCalendar();if(btn.dataset.screen==='shop')renderShop()}});
+document.getElementById('sosBtn').onclick=()=>document.querySelector('nav button[data-screen="sos"]').click();
+
+document.getElementById('soundToggle').onclick=e=>{S.sound=!S.sound;e.target.classList.toggle('on',S.sound);save();toast(S.sound?'🔊 Sound on':'🔇 Sound off')};
+document.getElementById('pinToggle').onclick=e=>{if(!S.pinOn){const pin=prompt('Set a 4-digit PIN:');if(pin&&/^\d{4}$/.test(pin)){S.pin=pin;S.pinOn=true;e.target.classList.add('on');save();toast('🔒 PIN set!')}else toast('PIN must be 4 digits',true)}else{S.pinOn=false;S.pin=null;e.target.classList.remove('on');save();toast('🔓 PIN removed')}};
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='veer-data-'+todayKey()+'.json';a.click();toast('📤 Data exported!')};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{const data=JSON.parse(ev.target.result),lockedStart=S.startDate,lockedNick=S.nickname,lockedRegion=S.region;S={...DEFAULT,...data,shop:{...DEFAULT.shop,...data.shop},equipped:{...DEFAULT.equipped,...data.equipped}};if(lockedStart)S.startDate=lockedStart;if(lockedNick)S.nickname=lockedNick;if(lockedRegion)S.region=lockedRegion;save();render();toast('📥 Data imported!')}catch(err){toast('Invalid file',true)}};reader.readAsText(file)};
+document.getElementById('resetBtn').onclick=()=>showModal('🗑️ Reset Progress?','This will delete all your points, streak, history, and shop items. Your start date, nickname, and region stay locked forever.',()=>{const lockedStart=S.startDate,lockedNick=S.nickname,lockedRegion=S.region;S={...DEFAULT,startDate:lockedStart,nickname:lockedNick,region:lockedRegion,streakStart:lockedStart,lastAutoPoint:Date.now(),lastOpen:Date.now()};save();render();toast('Progress reset. Your journey continues. 🔒')});
+document.getElementById('cloudSignInBtn').onclick=signInGoogle;
+document.getElementById('cloudSignOutBtn').onclick=signOutCloud;
+document.getElementById('cloudRestoreBtn').onclick=restoreFromCloudManual;
+
+function checkLock(){if(S.pinOn&&S.pin)document.getElementById('lockScreen').classList.add('show')}
+document.getElementById('unlockBtn').onclick=()=>{const val=document.getElementById('pinInput').value;if(val===S.pin){document.getElementById('lockScreen').classList.remove('show');document.getElementById('pinInput').value=''}else{toast('Wrong PIN',true);document.getElementById('pinInput').value=''}};
+
+const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');let particles=[];
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}resize();addEventListener('resize',resize);
+const RAINBOW=['#ff4d6d','#ff9f43','#ffd166','#2ee6a8','#00d4ff','#7c5cff','#ff8a5c'];
+function initParticles(){particles=[];for(let i=0;i<45;i++)particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+0.5,vx:(Math.random()-0.5)*0.3,vy:-Math.random()*0.5-0.1,a:Math.random()*0.5+0.1,rc:RAINBOW[Math.floor(Math.random()*RAINBOW.length)]})}
+initParticles();
+function drawParticles(){ctx.clearRect(0,0,canvas.width,canvas.height);const st=getStage(S.streak),rainbow=S.equipped&&S.equipped.rainbow;particles.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=rainbow?p.rc:st.color;ctx.globalAlpha=p.a;ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.y<-10){p.y=canvas.height+10;p.x=Math.random()*canvas.width}if(p.x<-10)p.x=canvas.width+10;if(p.x>canvas.width+10)p.x=-10});ctx.globalAlpha=1;requestAnimationFrame(drawParticles)}
+drawParticles();
+
+checkLock();checkAutoPoints(false);render();updateCountdown();initCloud();
+setInterval(()=>{checkAutoPoints(false);updateCountdown()},60000);
+</script>
+</body>
+</html>
