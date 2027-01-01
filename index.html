@@ -553,5 +553,27 @@ drawParticles();
 checkLock();checkAutoPoints(false);render();updateCountdown();initCloud();
 setInterval(()=>{checkAutoPoints(false);updateCountdown()},60000);
 </script>
+<script id="uday-fix">
+const baseLoad = loadFromCloud;
+loadFromCloud = async function (silent) {
+  if (fbUser) {
+    const owner = localStorage.getItem('veer_owner');
+    if (owner && owner !== fbUser.uid) { S = JSON.parse(JSON.stringify(DEFAULT)); save(true); render(); }
+    localStorage.setItem('veer_owner', fbUser.uid);
+  }
+  return baseLoad(silent);
+};
+document.getElementById('cloudSignOutBtn').onclick = async () => {
+  if (!cloudReady || !fbUser) return;
+  clearTimeout(cloudSaveTimer);
+  toast('Saving...');
+  try { await fbDb.collection('users').doc(fbUser.uid).set({ data: S, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); }
+  catch (e) { toast('Save failed. Check internet.', true); return; }
+  await fbAuth.signOut();
+  localStorage.removeItem('veer_v4');
+  localStorage.removeItem('veer_owner');
+  location.reload();
+};
+</script>
 </body>
 </html>
